@@ -19,6 +19,11 @@ const SECRET_SHAPES: readonly { readonly name: string; readonly pattern: RegExp 
 /** Tracked files that are generated or binary and hold no authored text. */
 const NOT_SCANNED = /(^|\/)(pnpm-lock\.yaml|schema\.json)$|\.(png|jpe?g|gif|webp|mp4|mov|wav|mp3|ico|woff2?)$/;
 
+/** Dev-live holds real provider keys (Record 7 DL7.2): only the value-free example may be tracked. */
+const DEV_LIVE_ENV = /(^|\/)\.env\.dev-live[^/]*$/;
+const DEV_LIVE_EXAMPLE = /(^|\/)\.env\.dev-live\.example$/;
+const ASSIGNED_VALUE = /^\s*(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*\s*=\s*\S/;
+
 export interface SecretFinding { readonly path: string; readonly line: number; readonly shape: string }
 
 /** Scans every tracked file under `root` (git is the source of the file list, so ignored files are not read). */
@@ -27,11 +32,13 @@ export function scanSecrets(root: string): SecretFinding[] {
   const findings: SecretFinding[] = [];
   for (const path of tracked) {
     if (NOT_SCANNED.test(path)) continue;
+    if (DEV_LIVE_ENV.test(path) && !DEV_LIVE_EXAMPLE.test(path)) { findings.push({ path, line: 1, shape: "tracked dev-live env file" }); continue; }
     let text: string;
     try { text = readFileSync(join(root, path), "utf8"); } catch { continue; }
     if (text.includes("\0")) continue;
     text.split("\n").forEach((line, index) => {
       for (const { name, pattern } of SECRET_SHAPES) if (pattern.test(line)) findings.push({ path, line: index + 1, shape: name });
+      if (DEV_LIVE_EXAMPLE.test(path) && ASSIGNED_VALUE.test(line)) findings.push({ path, line: index + 1, shape: "value in dev-live example" });
     });
   }
   return findings;

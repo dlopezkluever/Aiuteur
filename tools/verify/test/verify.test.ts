@@ -14,6 +14,9 @@ describe("secret scan reads tracked files and names the shape, never the value",
     "src/assigned.ts": `const apiKey = "${"Ab1".repeat(10)}";\n`,
     "src/local.ts": `export const u = "postgres://app:hunter2hunter2@127.0.0.1/test";\n`,
     "src/synthetic.ts": `const secret = "synthetic-test-only-${"x".repeat(30)}";\n`,
+    ".env.dev-live": "LLM_KEY=\n",
+    "apps/.env.dev-live.local": "# nothing\n",
+    ".env.dev-live.example": "# comment = ok\nLLM_KEY=\nIMAGE_KEY=   \nVIDEO_KEY=not-a-known-shape\n",
   };
   it("flags real shapes and passes loopback URLs and labelled synthetic values", () => {
     const root = mkdtempSync(join(tmpdir(), "secrets-"));
@@ -22,7 +25,7 @@ describe("secret scan reads tracked files and names the shape, never the value",
       execFileSync("git", ["init", "-q"], { cwd: root });
       execFileSync("git", ["add", "."], { cwd: root });
       const found = scanSecrets(root).map((f) => `${f.path}:${f.shape}`).sort();
-      expect(found).toStrictEqual(["src/assigned.ts:assigned secret literal", "src/aws.ts:AWS access key id", "src/key.pem:private key block", "src/url.ts:credential in a connection URL"]);
+      expect(found).toStrictEqual([".env.dev-live.example:value in dev-live example", ".env.dev-live:tracked dev-live env file", "apps/.env.dev-live.local:tracked dev-live env file", "src/assigned.ts:assigned secret literal", "src/aws.ts:AWS access key id", "src/key.pem:private key block", "src/url.ts:credential in a connection URL"]);
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 });
