@@ -533,6 +533,10 @@ _Avoid_: Service, microservice
 
 Terms for the operational baseline. Defined in `docs/architecture/OPERATIONAL-BASELINE.md` and [ADR 0018](docs/adr/0018-own-auth-in-our-database-envelope-held-credentials-and-an-independent-backup-copy.md).
 
+**Dev-live** **(Record 7)**:
+The explicitly selected environment (`AIUTEUR_ENV=dev-live`) in which a local process uses real provider keys, each with a provider-side hard limit, to capture live evidence under the capped smoke and eval Accounts on synthetic data. It is not a host, and its evidence never promotes a release.
+_Avoid_: Local with real keys, dev staging
+
 **Invitation** **(Wayfinder)**:
 The single-use, expiring, email-bound token by which the operator lets one person create an Account. Redeeming it creates the sign-in and the Account together; there is no other way in.
 _Avoid_: Signup link, waitlist spot
@@ -602,11 +606,11 @@ The seven steps of the "Aiuteur works" bar run as scripted browser scenarios (fr
 _Avoid_: E2E test (alone)
 
 **Live smoke** **(Wayfinder)**:
-A scheduled check that sends the cheapest real request to each Offering (or real model) under a spend-capped staging Account. Its content-free result is the evidence that enabling or promoting depends on; it never gates a merge.
+A scheduled check that sends the cheapest real request to each Offering (or real model) under a spend-capped staging Account (or dev-live Account before BAR). Its content-free result is the evidence that enabling or promoting depends on; it never gates a merge.
 _Avoid_: Integration test
 
 **Recorded proposal** **(Wayfinder)**:
-A real model output captured from a staging run on synthetic input, stored with its input and model snapshot, and replayed by operation and scenario step to test guards, validation and attach without a model.
+A real model output captured from a staging or dev-live run on synthetic input, stored with its input and model snapshot, and replayed by operation and scenario step to test guards, validation and attach without a model.
 _Avoid_: Cassette, mock response
 
 **Eval set** **(Wayfinder)**:
