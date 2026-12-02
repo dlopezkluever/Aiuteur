@@ -11,8 +11,9 @@ declare const liveBrand: unique symbol;
 /**
  * Where a live proposal came from: a real model output captured in `dev-live` or on `staging` (Record 7 DL7.5) on synthetic
  * input, with that input, its model snapshot and its date. Branded: only `capturedProposal` (from a stored Generation that a
- * real Offering served) and `loadRecordings` (a recordings file whose every response matches its stored digest) mint one,
- * so a hand-written literal cannot claim to be a recording (#226).
+ * real Offering served) and `loadRecordings` (a recordings file each of whose proposals is listed, by Generation id, response
+ * digest and input digest, in the evidence record its capture run wrote) mint one, so a hand-written literal cannot claim to
+ * be a recording (#226).
  */
 export interface LiveSource {
   readonly [liveBrand]: "LiveSource";
@@ -80,27 +81,31 @@ export const recordingsFileSchema = z.strictObject({ evidence: z.string().min(1)
 
 /**
  * The part of a content-free evidence record (VERIFICATION §3.4) that binds recordings to the run that captured them: the
- * capture script writes one (Generation id, response digest) pair per proposal it stored.
+ * capture script writes one (Generation id, response digest, input digest) entry per proposal it stored. The input is bound too,
+ * because the dialogue guards judge a response against the input it answered.
  */
 export const captureEvidenceSchema = z.object({
   id: z.string().min(1),
-  captured: z.array(z.strictObject({ step: z.int().min(1), generationId: z.uuidv7(), responseDigest: z.string().min(1) })).min(1),
+  captured: z.array(z.strictObject({ step: z.int().min(1), generationId: z.uuidv7(), responseDigest: z.string().min(1), inputDigest: z.string().min(1) })).min(1),
 });
 
 /**
  * Reads a recordings file back into recorded proposals, bound to the evidence record the same capture run wrote. A proposal is
- * refused when its response does not match its digest (an edited output), or when its (Generation id, response digest) pair is
- * not in that evidence record (a forgery, even with its digest recomputed). A file-based scheme cannot do more: forging a
+ * refused when its response does not match its digest (an edited output), when its (Generation id, response digest) pair is
+ * not in that evidence record (a forgery, even with its digest recomputed), or when its synthetic input's digest is not the one
+ * that evidence record lists for it (an edited input). A file-based scheme cannot do more: forging a
  * recording now also needs an edit to the evidence record, which review sees.
  */
 export function loadRecordings(data: unknown, evidence: unknown): readonly RecordedProposal[] {
   const file = recordingsFileSchema.parse(data);
   const record = captureEvidenceSchema.parse(evidence);
   if (record.id !== file.evidence) throw new Error(`the recordings file names evidence record ${file.evidence}, not ${record.id}`);
-  const listed = new Set(record.captured.map((c) => `${c.generationId}|${c.responseDigest}`));
+  const listed = new Map(record.captured.map((c) => [`${c.generationId}|${c.responseDigest}`, c.inputDigest]));
   return file.proposals.map((p) => {
     if (digest(p.response) !== p.source.responseDigest) throw new Error(`recorded proposal step ${p.step} does not match its stored digest: an edited output is not a recording`);
-    if (!listed.has(`${p.source.generationId}|${p.source.responseDigest}`)) throw new Error(`recorded proposal step ${p.step} is not in evidence record ${record.id}: only the capture run writes a recording`);
+    const inputDigest = listed.get(`${p.source.generationId}|${p.source.responseDigest}`);
+    if (inputDigest === undefined) throw new Error(`recorded proposal step ${p.step} is not in evidence record ${record.id}: only the capture run writes a recording`);
+    if (digest(p.source.input) !== inputDigest) throw new Error(`recorded proposal step ${p.step}: its input is not the one evidence record ${record.id} lists`);
     return { operation: p.operation, step: p.step, response: p.response, source: seal(p.source) };
   });
 }

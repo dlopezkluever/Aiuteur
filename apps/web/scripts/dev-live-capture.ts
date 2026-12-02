@@ -7,12 +7,13 @@
 // eval Account, and writes the recorded proposals and a content-free evidence record. The key is read from `.env.dev-live`.
 // The daily cap is this run's stated budget (VERIFICATION §7.2 Cost bounds); the provider-side hard limit bounds every run.
 import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { Pool } from "pg";
 import { migrateDatabase } from "@aiuteur/store";
 import { composeDevLive, EVAL_SET as TREATMENT_DRAFT_EVAL_SET, isLocalEndpoint, runCapture } from "../src/composition/dev-live.ts";
 
+const sha256 = (text: string) => `sha256:${createHash("sha256").update(text).digest("hex")}`;
 const arg = (name: string, fallback: number) => {
   const at = process.argv.indexOf(`--${name}`);
   return at === -1 ? fallback : Number(process.argv[at + 1]);
@@ -58,8 +59,8 @@ try {
       date: started.toISOString(), evalSet: { id: TREATMENT_DRAFT_EVAL_SET.id, version: TREATMENT_DRAFT_EVAL_SET.version, cases: TREATMENT_DRAFT_EVAL_SET.cases.map((c) => ({ id: c.id, risk: c.risk })) },
       k, budget: { evalAccountDailyCapMicros: dailyMicros, providerSideHardLimit: "set by the owner in the provider dashboard before first use (DL7.3)" },
       stopped: run.stopped, outcomes: run.report,
-      // Binds the recordings file to this run: `loadRecordings` refuses any proposal whose pair is not listed here.
-      captured: live.map((p) => ({ step: p.step, generationId: p.source.generationId, responseDigest: p.source.responseDigest })),
+      // Binds the recordings file to this run: `loadRecordings` refuses any proposal whose response or input is not listed here.
+      captured: live.map((p) => ({ step: p.step, generationId: p.source.generationId, responseDigest: p.source.responseDigest, inputDigest: sha256(p.source.input) })),
       notApplicable: { repairRate: "treatment.draft on this commit has no repair call (REPAIR_SCAFFOLD is #103's)", heldRate: "no HELD path on this commit (#103)" },
       cost: { currency: "USD", actualMicros: run.spentMicros, generations: run.samples.filter((s) => s.generation !== null).map((s) => ({ generationId: s.generation!.generationId, caseId: s.caseId, outcome: s.generation!.outcome?.outcome ?? null, actual: s.generation!.outcome?.actual ?? null })) },
       recordings: "packages/testing/recordings/treatment-draft.dev-live.json",

@@ -181,6 +181,12 @@ describe("the capture and sampling runner", () => {
     expect(() => loadRecordings(file, { ...evidence, id: "EV-other" })).toThrow(/names evidence record/);
   });
 
+  it("a recording whose synthetic input was edited is refused, everything else genuine: the guards judge the response against that input", () => {
+    const file = recordingsFileSchema.parse(JSON.parse(readFileSync(RECORDINGS, "utf8")));
+    const edited = { ...file, proposals: file.proposals.map((p, i) => (i === 0 ? { ...p, source: { ...p.source, input: `${p.source.input.trimEnd()} \u201cA line the model never saw.\u201d\n` } } : p)) };
+    expect(() => loadRecordings(edited, evidenceFor(file.evidence))).toThrow(/input is not the one evidence record/);
+  });
+
   it("dialogueCheck tells altered words from restyled marks, with expectations read from the input", () => {
     const source = "He says, “Deliver it,” then «go».";
     expect(dialogueCheck(source, "“Deliver it,” and «go»")).toEqual({ altered: false, restyled: false });
