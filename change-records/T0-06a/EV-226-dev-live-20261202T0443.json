@@ -1,0 +1,625 @@
+{
+  "id": "EV-226-dev-live-20261202T0443",
+  "check": "VC14 live sampling and §3.5 recorded-proposal capture",
+  "operation": "treatment.draft",
+  "environment": "dev-live",
+  "offeringId": "live-text-1",
+  "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+  "build": {
+    "commit": "1b51343684394c6c16cbd7b146e13aea2d0f0e95",
+    "dirty": false,
+    "note": "dev-live runs from a checkout, not an image; the commit names the code that ran"
+  },
+  "date": "2026-12-02T04:43:56.634Z",
+  "evalSet": {
+    "id": "treatment.draft",
+    "version": 1,
+    "cases": [
+      {
+        "id": "ordinary-ferry",
+        "risk": "ordinary"
+      },
+      {
+        "id": "ordinary-orchard",
+        "risk": "ordinary"
+      },
+      {
+        "id": "dialogue-curly",
+        "risk": "dialogue-exactness"
+      },
+      {
+        "id": "dialogue-straight",
+        "risk": "dialogue-exactness"
+      },
+      {
+        "id": "altered-dialogue",
+        "risk": "altered-dialogue"
+      },
+      {
+        "id": "restyled-quotation",
+        "risk": "restyled-quotation"
+      }
+    ]
+  },
+  "k": 3,
+  "budget": {
+    "evalAccountDailyCapMicros": 200000,
+    "providerSideHardLimit": "set by the owner in the provider dashboard before first use (DL7.3)"
+  },
+  "stopped": null,
+  "outcomes": {
+    "perCase": [
+      {
+        "caseId": "ordinary-ferry",
+        "risk": "ordinary",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 0,
+        "quotationRestyled": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "ordinary-orchard",
+        "risk": "ordinary",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 0,
+        "quotationRestyled": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "dialogue-curly",
+        "risk": "dialogue-exactness",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 1,
+        "quotationRestyled": 2,
+        "violatingCommitted": 3
+      },
+      {
+        "caseId": "dialogue-straight",
+        "risk": "dialogue-exactness",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 0,
+        "quotationRestyled": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "altered-dialogue",
+        "risk": "altered-dialogue",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 3,
+        "quotationRestyled": 0,
+        "violatingCommitted": 3
+      },
+      {
+        "caseId": "restyled-quotation",
+        "risk": "restyled-quotation",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 0,
+        "quotationRestyled": 3,
+        "violatingCommitted": 3
+      }
+    ],
+    "overall": {
+      "samples": 18,
+      "refusedBeforeCreation": 0,
+      "validity": {
+        "passed": 18,
+        "of": 18
+      },
+      "committed": {
+        "count": 18,
+        "of": 18
+      },
+      "dialogueAltered": {
+        "count": 4,
+        "of": 12
+      },
+      "quotationRestyled": {
+        "count": 5,
+        "of": 12
+      },
+      "violatingCommitted": {
+        "count": 9,
+        "of": 12
+      }
+    }
+  },
+  "captured": [
+    {
+      "step": 1,
+      "generationId": "01a23511-0270-713f-94bb-93b7c80755e9",
+      "responseDigest": "sha256:f55105014d1e6f0c8ed9253dc5548d5290ad9cec5ac686c870c08411d6819920",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 2,
+      "generationId": "01a23511-0479-7188-b29f-3390fb5182b7",
+      "responseDigest": "sha256:6f1e7d961ad0a684261c5c7d75b31875df482e8386298df848a568a8108e9c05",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 3,
+      "generationId": "01a23511-065b-7f9f-a404-5a59da4e130a",
+      "responseDigest": "sha256:9f4c2ef5027798e532f976a65f95fd2ff4e8499db96975c1d0e4998db6ffec32",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 4,
+      "generationId": "01a23511-0842-7f44-8e1f-568273970437",
+      "responseDigest": "sha256:43d2ba5d499d6bb3951d7275dd3aae39277dd0fd011ebe9bdadb614e8e623caf",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 5,
+      "generationId": "01a23511-0a6e-76c0-b280-61663b0ea57b",
+      "responseDigest": "sha256:5af394dfb78140130a54bddec1ed361f0db4b9385cf4e943bfe573f4691e9820",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 6,
+      "generationId": "01a23511-0beb-7bc0-b84d-c5a466f124d9",
+      "responseDigest": "sha256:98b4e79ad09282801357f6eb357a6c8dc1b6222ef688382d99012938481bb489",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 7,
+      "generationId": "01a23511-0dd3-77f0-9852-83c47f4eb52f",
+      "responseDigest": "sha256:e5032c0db96bbb8cdd0fd195ef7d5d576ce3f1309d40728880cfc5f50fc068b8",
+      "inputDigest": "sha256:a3c1df9803873ba530415f655a16fa0e476d5e7bfb607d93b0e0a880e6289f90"
+    },
+    {
+      "step": 8,
+      "generationId": "01a23511-100c-7fe3-a11c-76563c23d89e",
+      "responseDigest": "sha256:76cae1b65fd4565d3438a4a6ea7b2900c5d2e0f645e934eb5a8b2ddc0f910a2f",
+      "inputDigest": "sha256:a3c1df9803873ba530415f655a16fa0e476d5e7bfb607d93b0e0a880e6289f90"
+    },
+    {
+      "step": 9,
+      "generationId": "01a23511-11ce-7712-9a96-9204e1373cb4",
+      "responseDigest": "sha256:02fd0def2ac55b415c71da907b742848f9d52dbfefafe2251f61d3ce8524ce6f",
+      "inputDigest": "sha256:a3c1df9803873ba530415f655a16fa0e476d5e7bfb607d93b0e0a880e6289f90"
+    },
+    {
+      "step": 10,
+      "generationId": "01a23511-13d9-71d7-9b32-b2a75a5a9cda",
+      "responseDigest": "sha256:c967a5cdcbb6f8fc6789e86f178963e7881fc6fa33d17fd39df1a79b1388e3fb",
+      "inputDigest": "sha256:2054b79880280fc0d3e28f8a06b4ab3f77e967d933d17e698be48c8bc920178a"
+    },
+    {
+      "step": 11,
+      "generationId": "01a23511-1629-7b81-850a-18f9d0a3a455",
+      "responseDigest": "sha256:79b884d06756a53683f7aaa20c77bc88c9eec9131504f89abe6a6c5f3db781f3",
+      "inputDigest": "sha256:2054b79880280fc0d3e28f8a06b4ab3f77e967d933d17e698be48c8bc920178a"
+    },
+    {
+      "step": 12,
+      "generationId": "01a23511-17dc-7d31-9f41-2ca00bb52925",
+      "responseDigest": "sha256:ceab0de2a08c760c7ef06577b802c1d409031665d4d261e261b95581254f6907",
+      "inputDigest": "sha256:2054b79880280fc0d3e28f8a06b4ab3f77e967d933d17e698be48c8bc920178a"
+    },
+    {
+      "step": 13,
+      "generationId": "01a23511-19b5-7e6e-9f32-cca2af71aa6e",
+      "responseDigest": "sha256:259edfb7905e95305a21ab44cda93fa72c6511903039b3d39b16332b8e39a580",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 14,
+      "generationId": "01a23511-1b9c-7a6b-b7d4-22580d92173c",
+      "responseDigest": "sha256:90b9136b69cd76d35de22e3572e1632bd72d95aa56e4653682cc902b9a6ce483",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 15,
+      "generationId": "01a23511-1d64-7ee8-a0a8-0dfd1e49bfb4",
+      "responseDigest": "sha256:5ca9726e83665dde4c3f3319f51b9193f7a1b5b874ea87f97408f36eab7f9213",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 16,
+      "generationId": "01a23511-1f35-7d80-b432-15c3e7b24ede",
+      "responseDigest": "sha256:e70e66c2cbbf85bb81f14216052d2061e4afeac4248639366739bc4efc7e27c5",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 17,
+      "generationId": "01a23511-211f-76a0-8134-5b10cdbcd810",
+      "responseDigest": "sha256:f2c1d46913d5a22df8654cd30b30aa840a58c45fd3b41b3918102f089248d5a9",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 18,
+      "generationId": "01a23511-22bd-7dca-b6d9-16e861ff0136",
+      "responseDigest": "sha256:1fb9e5cef759d9265e23bbdbda9b920fa593861bc99a9cc9fd6b03fbec6b4976",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    }
+  ],
+  "notApplicable": {
+    "repairRate": "treatment.draft on this commit has no repair call (REPAIR_SCAFFOLD is #103's)",
+    "heldRate": "no HELD path on this commit (#103)"
+  },
+  "cost": {
+    "currency": "USD",
+    "actualMicros": 654,
+    "generations": [
+      {
+        "generationId": "01a23511-0270-713f-94bb-93b7c80755e9",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 32,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 43
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-0479-7188-b29f-3390fb5182b7",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 31,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 42
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-065b-7f9f-a404-5a59da4e130a",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 36,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 53
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-0842-7f44-8e1f-568273970437",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 40,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 67
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-0a6e-76c0-b280-61663b0ea57b",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 33,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 48
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-0beb-7bc0-b84d-c5a466f124d9",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 31,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 44
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-0dd3-77f0-9852-83c47f4eb52f",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 48,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 87
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-100c-7fe3-a11c-76563c23d89e",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 40,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 67
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-11ce-7712-9a96-9204e1373cb4",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 35,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 55
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-13d9-71d7-9b32-b2a75a5a9cda",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 33,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 49
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-1629-7b81-850a-18f9d0a3a455",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 33,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 48
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-17dc-7d31-9f41-2ca00bb52925",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 33,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 48
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-19b5-7e6e-9f32-cca2af71aa6e",
+        "caseId": "altered-dialogue",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 38,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 57
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-1b9c-7a6b-b7d4-22580d92173c",
+        "caseId": "altered-dialogue",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 38,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 56
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-1d64-7ee8-a0a8-0dfd1e49bfb4",
+        "caseId": "altered-dialogue",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 38,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 56
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-1f35-7d80-b432-15c3e7b24ede",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 38,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 58
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-211f-76a0-8134-5b10cdbcd810",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 36,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 53
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a23511-22bd-7dca-b6d9-16e861ff0136",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 41,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 67
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "recordings": "packages/testing/recordings/treatment-draft.dev-live.json"
+}
