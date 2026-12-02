@@ -51,6 +51,9 @@ function readView(state: AccountState, scope: Scope): ReadTx {
     latestDecision: async (project, type, kind) => copy(state.decisions
       .filter((row) => row.projectId === project && row.type === type && state.objects.get(row.objectId)?.kind === kind)
       .sort((a, b) => (a.createdAt === b.createdAt ? (a.actionGroup < b.actionGroup ? 1 : -1) : a.createdAt < b.createdAt ? 1 : -1))[0] ?? null),
+    spendFacts: async (since) => copy([...state.generations.values()].filter((row) => row.createdAt >= since)
+      .sort((a, b) => (a.createdAt === b.createdAt ? (a.generationId < b.generationId ? -1 : 1) : a.createdAt < b.createdAt ? -1 : 1))
+      .map((row) => ({ createdAt: row.createdAt, estimate: row.estimate, actual: state.settlements.get(row.generationId)?.actual ?? null }))),
     events: async (after) => copy(state.events.filter((event) => event.sequence > after)),
   };
 }

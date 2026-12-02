@@ -25,6 +25,7 @@
     "@aiuteur/testing": "workspace:*",
     "@types/pg": "^8.16.0",
     "otpauth": "^9.5.2",
-    "pg": "^8.16.3"
+    "pg": "^8.16.3",
+    "@aiuteur/spend": "workspace:*"
   }
 }

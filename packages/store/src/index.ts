@@ -201,6 +201,8 @@ export interface ReadTx {
   decisions(id: ObjectId): Promise<DecisionRow[]>;
   /** The most recent Decision of this type on any object of this kind in the project, or null. */
   latestDecision(project: ProjectId, type: DecisionType, kind: string): Promise<DecisionRow | null>;
+  /** Every Generation of the scoped Account created at or after an instant, with its settled actual cost (null while unsettled). */
+  spendFacts(since: string): Promise<{ readonly createdAt: string; readonly estimate: unknown; readonly actual: unknown | null }[]>;
   /** The scoped Account's outbox events after a sequence, in order. */
   events(after: number): Promise<StudioEvent[]>;
 }

@@ -1,5 +1,6 @@
 import { DISPATCH_GATE_CLAUSES, type DispatchGateClause, type Environment, type Estimate, type FailureClass, type FitReport, type OfferingStatus, type OperationClass } from "@aiuteur/contract";
 import type { CredentialHandle, TransportKind } from "./transport.ts";
+import { dispatchable, type AccountRoute } from "./environment.ts";
 
 // Draft FC7/FC10: F3, the dispatch gate (PROVIDERS-AND-MODELS §9; GENERATION-PACKAGE §3 step 6). One pure function,
 // called by the single dispatch path immediately before `submit`. Its clauses are the ordered, closed list
@@ -20,6 +21,8 @@ export interface GateInput {
   readonly estimateConfirmed: boolean;
   readonly environment: Environment;
   readonly transportKind: TransportKind;
+  /** Whether the Generation's Account is a capped smoke or eval Account (Record 7 DL7.4). */
+  readonly route: AccountRoute;
 }
 
 export type GateResult =
@@ -43,7 +46,9 @@ const CLAUSES: { readonly [C in DispatchGateClause]: Clause } = {
   fit: (i) => (i.fit.blocked === null ? null : input(`fit-blocked-${i.fit.blocked.reason}`)),
   "inspector-digest": (i) => (i.digest.expected === null || i.digest.expected === i.digest.recorded ? null : input("inputs-changed-since-shown")),
   estimate: (i) => (i.estimate.form !== "unknown" || i.estimateConfirmed ? null : input("estimate-unknown-unconfirmed")),
-  environment: (i) => (i.environment !== "production" || i.transportKind === "real" ? null : platform("fake-offering-in-production")),
+  // F2 at the last step of the one send path (VERIFICATION §3.2 line 5; Record 7 DL7.2, DL7.4).
+  environment: (i) => (dispatchable(i.environment, i.transportKind, i.route) ? null
+    : platform(i.transportKind === "fake" ? `fake-offering-in-${i.environment}` : dispatchable(i.environment, "real", "capped") ? "real-offering-for-ordinary-account" : `real-offering-in-${i.environment}`)),
   authorised: (i) => (!VOICE_WORK.includes(i.operationClass) ? null : platform("voice-authorisation-unavailable")),
 };
 

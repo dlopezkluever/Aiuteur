@@ -5,7 +5,7 @@ import { ResolverFactory } from "oxc-resolver";
 
 // Static build rules that hold from the first commit (VERIFICATION-AND-OBSERVABILITY §3.2
 // line 2, §4, §11):
-//   R19  Test doubles live in `testing/`; only tests and the local, ci and staging
+//   R19  Test doubles live in `testing/`; only tests and the local, ci, dev-live and staging
 //        composition roots import it. A ProviderTransport is implemented (`implements`)
 //        only in an adapter or in `testing/`, and only `testing/` extends FakeTransport.
 //   R20  Module-mocking APIs are banned on repository modules.
@@ -53,9 +53,9 @@ export function isTestFile(path: string): boolean {
   return /\.test\.[cm]?[jt]sx?$/.test(path) || /^(packages|apps|tools)\/[^/]+\/test\//.test(path);
 }
 
-/** A composition root that may wire test doubles (local, ci, staging; never production). */
+/** A composition root that may wire test doubles (local, ci, dev-live, staging; never production). */
 export function isNonProductionCompositionRoot(path: string): boolean {
-  return /(^|\/)composition\/(local|ci|staging)\.[cm]?[jt]s$/.test(path);
+  return /(^|\/)composition\/(local|ci|dev-live|staging)\.[cm]?[jt]s$/.test(path);
 }
 
 /**

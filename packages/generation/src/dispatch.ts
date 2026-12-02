@@ -2,7 +2,7 @@ import { renderedRequestSchema, type Billed, type Environment, type FailureClass
 import { requestDigest } from "@aiuteur/compiler";
 import type { History } from "@aiuteur/history";
 import { LeaseLost, type Jobs } from "@aiuteur/jobs";
-import { gate, priceEntries, type Catalogue, type CredentialHandle, type ProviderTransport, type ReportedCost } from "@aiuteur/providers";
+import { gate, priceEntries, type AccountRoute, type Catalogue, type CredentialHandle, type ProviderTransport, type ReportedCost } from "@aiuteur/providers";
 import { actual } from "@aiuteur/spend";
 import type { Clock, Ids, Leased, Scope, Store, WriteTx } from "@aiuteur/store";
 
@@ -32,6 +32,8 @@ export interface DispatchOptions {
   readonly credential: (scope: Scope, offeringId: string) => CredentialHandle | null;
   /** Injected (build rule R24): read only at composition roots. */
   readonly environment: Environment;
+  /** Whether an Account is a capped smoke or eval Account, the only route to a real transport in dev-live and staging (Record 7 DL7.4). */
+  readonly route: (scope: Scope) => AccountRoute;
   readonly clock: Clock;
   readonly ids: Ids;
 }
@@ -84,7 +86,7 @@ export function createDispatch(options: DispatchOptions) {
       operationClass: generation.operationClass, status: offering?.status,
       snapshot: { recorded: effective.profileSnapshotId, catalogue: offering?.profile.snapshotId, transport: transport?.profile.snapshotId ?? "" },
       credential, fit: generation.fitReport as never, digest: { expected: generation.expectedDigest, recorded: generation.requestDigest },
-      estimate: generation.estimate as never, estimateConfirmed: false, environment: options.environment, transportKind: transport?.kind ?? "real",
+      estimate: generation.estimate as never, estimateConfirmed: false, environment: options.environment, transportKind: transport?.kind ?? "real", route: options.route(scope),
     });
     if (verdict.result === "refused" || !transport || !credential) {
       const reason = verdict.result === "refused" ? `gate:${verdict.clause}:${verdict.reason}` : "gate:transport:absent";

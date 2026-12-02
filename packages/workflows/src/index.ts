@@ -3,8 +3,8 @@ import { bodyHash, type CommitContext, type CommitResult, type History } from "@
 import { resolveSourceMaterial, sourceMaterialKind, sourceMaterialRevision, treatmentOptionKind, type SourceMaterialBody } from "@aiuteur/story";
 import { createDispatch, createRecord, preview, readGeneration } from "@aiuteur/generation";
 import { createJobs } from "@aiuteur/jobs";
-import { priceEntries, select, type Catalogue, type CredentialHandle, type ProviderTransport } from "@aiuteur/providers";
-import type { PricePolicy } from "@aiuteur/spend";
+import { catalogueFor, priceEntries, select, type AccountRoute, type Catalogue, type CredentialHandle, type ProviderTransport } from "@aiuteur/providers";
+import type { Caps, PricePolicy } from "@aiuteur/spend";
 import type { Clock, Ids, Scheduler, Scope, Store, WriteTx } from "@aiuteur/store";
 import { REGISTRY } from "./registry.ts";
 import type { Media } from "@aiuteur/media";
@@ -36,6 +36,10 @@ export interface Execution {
   readonly transportFor: (offeringId: string) => ProviderTransport | undefined;
   readonly credential: (scope: Scope, offeringId: string) => CredentialHandle | null;
   readonly environment: Environment;
+  /** Creator caps and the hidden operator ceiling for the Account (configuration; the spec fixes no production default). */
+  readonly caps: (scope: Scope) => Caps;
+  /** `capped` for the smoke and eval Accounts, the only route to a real transport in dev-live and staging (Record 7 DL7.4). */
+  readonly route: (scope: Scope) => AccountRoute;
 }
 
 /** Use cases. Every creative write goes through `history.commit`; the project row is not creative history. */
@@ -50,7 +54,9 @@ export function createWorkflows(options: { store: Store; history: History; clock
   const { store, history, clock, ids, catalogue, pricePolicy, execution, media } = options;
   const jobs = createJobs({ scheduler: execution.scheduler, clock });
   const record = createRecord({ history, jobs, clock, ids, pricePolicy });
-  const dispatch = createDispatch({ store, history, jobs, catalogue, transportFor: execution.transportFor, credential: execution.credential, environment: execution.environment, clock, ids });
+  const dispatch = createDispatch({ store, history, jobs, catalogue, transportFor: execution.transportFor, credential: execution.credential, environment: execution.environment, route: execution.route, clock, ids });
+  /** The Offerings this Account may be served by in this environment (DL7.4): selection never picks one dispatch would refuse. */
+  const visible = (scope: Scope) => catalogueFor(catalogue, execution.environment, execution.route(scope));
   // Each command is one creator action, so it gets one action group (MODULE §5.1; LINEAGE §1).
   const context = (cause: CommitContext["cause"]): CommitContext => ({ actor: "creator", cause, actionGroup: actionGroupIdSchema.parse(ids.ordered()), at: clock.now(), ids });
   /**
@@ -90,13 +96,17 @@ export function createWorkflows(options: { store: Store; history: History; clock
     const created = await once<Created | null>(scope, operationId, initiation.actionId, { projectId, target, expectedDigest }, async (tx) => {
       const inputs = await operation.resolve(tx, scope, projectId, target);
       if (!inputs) return null;
-      const selection = select(catalogue, operation.operationClass);
+      const selection = select(visible(scope), operation.operationClass);
       if (selection.result === "unavailable") return { result: "unavailable", operationClass: selection.operationClass, reasons: [...selection.reasons] };
       const made = await record.create(tx, scope, initiation, {
         projectId, operation: operation.id, inputs, effective: selection.effective, profile: selection.profile,
         prices: priceEntries(catalogue, selection.effective.offeringId, operation.operationClass), expectedDigest,
-        target: { output: "option", kind: operation.outputKind }, actionGroup: actionGroupIdSchema.parse(ids.ordered()),
+        target: { output: "option", kind: operation.outputKind }, caps: execution.caps(scope), actionGroup: actionGroupIdSchema.parse(ids.ordered()),
       });
+      if (made.result === "refused") {
+        const { admission } = made;
+        return admission.reason === "creator-cap" ? { result: "cap-reached", cap: admission.cap, remainingMicros: admission.remainingMicros } : { result: admission.reason };
+      }
       if (made.result === "blocked") return { result: "blocked", effectiveModel: { ...made.effective, reasons: [...made.effective.reasons] }, versions: made.compiled.versions, fit: made.compiled.fit };
       return made;
     }, (stored) => stored as Created, (result) => result?.result === "created");
@@ -191,7 +201,7 @@ export function createWorkflows(options: { store: Store; history: History; clock
     async previewTreatment(scope: Scope, projectId: ProjectId, objectId: ObjectId): Promise<TreatmentPreview | null> {
       const sourceMaterial = await store.read(scope, (tx) => resolveSourceMaterial(tx, scope, projectId, objectId));
       if (!sourceMaterial) return null;
-      const selection = select(catalogue, "text.create");
+      const selection = select(visible(scope), "text.create");
       if (selection.result === "unavailable") return { result: "unavailable", operationClass: selection.operationClass, reasons: [...selection.reasons] };
       return preview({
         inputs: { operation: "treatment.draft", sourceMaterial, writingStyle: null },

@@ -208,8 +208,11 @@ export type WorkflowOperation = (typeof WORKFLOW_OPERATIONS)[number];
  */
 export const DISPATCH_GATE_CLAUSES = ["status", "snapshot", "credential", "fit", "inspector-digest", "estimate", "environment", "authorised"] as const;
 export type DispatchGateClause = (typeof DISPATCH_GATE_CLAUSES)[number];
-/** The injected deployment environment (VERIFICATION §3.2 line 3, build rule R24). */
-export const ENVIRONMENTS = ["local", "ci", "staging", "production"] as const;
+/**
+ * The injected deployment environment (VERIFICATION §3.2 line 3, build rule R24). `dev-live` (Record 7 DL7.1) is a developer
+ * machine or orb with a local database and BlobStore, selected only by an explicit `AIUTEUR_ENV=dev-live`, never by default.
+ */
+export const ENVIRONMENTS = ["local", "ci", "dev-live", "staging", "production"] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 /** Guards a Verdict can name (AI-RESPONSIBILITY-MAP §3). T0-05 runs G1 (schema) only. */
 export const GUARD_IDS = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"] as const;
@@ -330,5 +333,11 @@ export const draftTreatmentResultSchema = z.discriminatedUnion("result", [
   z.strictObject({ result: z.literal("generation"), generation: generationReadSchema }),
   z.strictObject({ result: z.literal("blocked"), effectiveModel: effectiveModelSchema, versions: compileVersionsSchema, fit: fitReportSchema }),
   z.strictObject({ result: z.literal("unavailable"), operationClass: z.enum(OPERATION_CLASSES), reasons: z.array(selectionReasonSchema) }),
+  /** Refused by `spend.admit` at creation, before any Generation exists. A creator cap offers Raise the cap, Trim or Not now, never Start (BUSINESS §6.1). */
+  z.strictObject({ result: z.literal("cap-reached"), cap: z.enum(["daily", "monthly", "action"]), remainingMicros: z.int().min(0) }),
+  /** The hidden operator ceiling: a limit on the studio, not on the creator's content (BUSINESS §6.2). */
+  z.strictObject({ result: z.literal("studio-limit") }),
+  /** An unknown price has no upper bound to admit against (BUSINESS §3). */
+  z.strictObject({ result: z.literal("price-unknown") }),
 ]);
 export type DraftTreatmentResult = z.infer<typeof draftTreatmentResultSchema>;
