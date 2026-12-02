@@ -4,3 +4,4 @@ export * from "./dialect.ts";
 export * from "./catalogue.ts";
 export * from "./transport.ts";
 export * from "./gate.ts";
+export * from "./environment.ts";

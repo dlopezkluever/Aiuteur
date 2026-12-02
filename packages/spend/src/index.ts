@@ -192,6 +192,7 @@ export type Admission =
  * within the creator's cap and the operator ceiling. The caller runs it in the transaction that creates the Generation, under
  * the Account's write lock, with every Generation of the Account since the month began (`facts`), so concurrent creations
  * cannot jointly exceed a limit. Periods are the Account's local calendar day and month. The ceiling is tested first: raising a creator cap cannot clear it.
+ * A capped smoke or eval Account is bounded by exactly this function (VERIFICATION §7.2).
  */
 export function admit(input: {
   readonly estimate: Estimate; readonly facts: readonly SpendFact[]; readonly now: number; readonly caps: Caps;

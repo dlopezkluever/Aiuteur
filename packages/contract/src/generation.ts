@@ -208,8 +208,11 @@ export type WorkflowOperation = (typeof WORKFLOW_OPERATIONS)[number];
  */
 export const DISPATCH_GATE_CLAUSES = ["status", "snapshot", "credential", "fit", "inspector-digest", "estimate", "environment", "authorised"] as const;
 export type DispatchGateClause = (typeof DISPATCH_GATE_CLAUSES)[number];
-/** The injected deployment environment (VERIFICATION §3.2 line 3, build rule R24). */
-export const ENVIRONMENTS = ["local", "ci", "staging", "production"] as const;
+/**
+ * The injected deployment environment (VERIFICATION §3.2 line 3, build rule R24). `dev-live` (Record 7 DL7.1) is a developer
+ * machine or orb with a local database and BlobStore, selected only by an explicit `AIUTEUR_ENV=dev-live`, never by default.
+ */
+export const ENVIRONMENTS = ["local", "ci", "dev-live", "staging", "production"] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 /** Guards a Verdict can name (AI-RESPONSIBILITY-MAP §3). Treatment drafting runs G1, G2, G3, G4 and G7 (T0-06). */
 export const GUARD_IDS = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"] as const;
@@ -296,7 +299,7 @@ export const generationReadSchema = z.strictObject({
   renderedRequest: renderedRequestSchema,
   digest: z.string(),
   expectedDigest: z.string().nullable(),
-  /** The duplicate guard's key: hash(operation, project, target, Rendered request digest) (JOB-LIFECYCLE §4). Null on a Generation written before migration 7 or by the previous image. */
+  /** The duplicate guard's key: hash(operation, project, target, Rendered request digest) (JOB-LIFECYCLE §4). Null on a Generation written before migration 8 or by the previous image. */
   inputFingerprint: z.string().min(1).nullable(),
   estimate: estimateSchema,
   target: z.strictObject({ output: z.literal("option"), kind: z.string().min(1) }),

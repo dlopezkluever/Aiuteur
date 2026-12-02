@@ -17,12 +17,16 @@
     "@aiuteur/generation": "workspace:*",
     "@aiuteur/history": "workspace:*",
     "@aiuteur/jobs": "workspace:*",
+    "@aiuteur/media": "workspace:*",
+    "@aiuteur/production": "workspace:*",
+    "@aiuteur/world": "workspace:*",
     "@aiuteur/providers": "workspace:*",
     "@aiuteur/spend": "workspace:*",
     "@aiuteur/story": "workspace:*",
     "@aiuteur/testing": "workspace:*",
     "@types/pg": "^8.16.0",
     "otpauth": "^9.5.2",
-    "pg": "^8.16.3"
+    "pg": "^8.16.3",
+    "@aiuteur/spend": "workspace:*"
   }
 }

@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./adapters": "./src/adapters/index.ts",
+    "./catalogue": "./catalogue/index.ts"
   },
   "dependencies": {
     "@aiuteur/contract": "workspace:*",

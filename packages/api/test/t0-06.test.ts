@@ -64,7 +64,7 @@ async function world(proposals: readonly RecordedProposal[], options: { beforeSu
       };
     } }) as typeof real;
   } };
-  const workflows = createWorkflows({ store: options.workflowStore ?? store, history: createHistory([sourceMaterialKind, treatmentOptionKind]), clock, ids, catalogue: syntheticCatalogue(), pricePolicy: options.pricePolicy ?? TEST_PRICE_POLICY, execution });
+  const workflows = createWorkflows({ store: options.workflowStore ?? store, history: createHistory([sourceMaterialKind, treatmentOptionKind]), clock, ids, catalogue: syntheticCatalogue(), pricePolicy: options.pricePolicy ?? TEST_PRICE_POLICY, execution, media: run.media });
   const api = createApi({ accounts, views: createViews(store), workflows, handleAuth: adapter.handle, origin, requestId: ids.uuid, now: () => clock.now(), clientAddress: () => "203.0.113.5" });
   const call = (method: "GET" | "POST", path: string, cookie: string, body?: unknown, key: string = ids.uuid()) =>
     api.request(`${origin}${path}`, { method, headers: { origin, "content-type": "application/json", "x-aiuteur-command": "1", "idempotency-key": key, cookie }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
@@ -480,7 +480,7 @@ describe("a Generation's actual cost covers every run once (BUSINESS §4.4, §5.
   });
 });
 
-describe("migration 7 is an expand step (PERSISTENCE §10; OPERATIONAL-BASELINE §4.2)", () => {
+describe("migration 8 is an expand step (PERSISTENCE §10; OPERATIONAL-BASELINE §4.2)", () => {
   it("the previous image's Generation and call writes still succeed on the migrated schema, and the new reader reads what they wrote", async () => {
     const w = await world([synthetic(1, GOOD)]);
     const c = await pasted(w);

@@ -2,3 +2,5 @@ node_modules/
 .amp/in/
 .vitest-report.json
 dist/
+.env.dev-live*
+!.env.dev-live.example

@@ -23,7 +23,7 @@ describe("VC10 line 4: the Catalogue loader refuses a production boot that loads
   });
   it("boots production with real Offerings only, and boots every other environment with fakes", () => {
     expect(bootCatalogue("production", real()).offerings).toHaveLength(5);
-    for (const environment of ["local", "ci", "staging"] as const) expect(bootCatalogue(environment, SYNTHETIC_CATALOGUE_DATA).offerings).toHaveLength(5);
+    for (const environment of ["local", "ci", "dev-live", "staging"] as const) expect(bootCatalogue(environment, SYNTHETIC_CATALOGUE_DATA).offerings).toHaveLength(5);
   });
 });
 

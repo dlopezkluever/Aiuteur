@@ -12,7 +12,7 @@ Every file in the repo has one of these roles. The role decides how much weight 
 
 | Role | Files | How to treat it |
 |---|---|---|
-| **AUTHORITATIVE DECISION RECORD** | [`PRODUCT-CONSTITUTION.md`](product/PRODUCT-CONSTITUTION.md); Creator Ratification Records [1](product/CREATOR-RATIFICATION-RECORD.md), [2](product/CREATOR-RATIFICATION-RECORD-2.md), [3](product/CREATOR-RATIFICATION-RECORD-3.md), [4](product/CREATOR-RATIFICATION-RECORD-4.md), [5](product/CREATOR-RATIFICATION-RECORD-5.md), [6](product/CREATOR-RATIFICATION-RECORD-6.md) | Settled creator decisions. Binding. Read a Record section for provenance, an override, or an ambiguity, not by default. |
+| **AUTHORITATIVE DECISION RECORD** | [`PRODUCT-CONSTITUTION.md`](product/PRODUCT-CONSTITUTION.md); Creator Ratification Records [1](product/CREATOR-RATIFICATION-RECORD.md), [2](product/CREATOR-RATIFICATION-RECORD-2.md), [3](product/CREATOR-RATIFICATION-RECORD-3.md), [4](product/CREATOR-RATIFICATION-RECORD-4.md), [5](product/CREATOR-RATIFICATION-RECORD-5.md), [6](product/CREATOR-RATIFICATION-RECORD-6.md), [7](product/CREATOR-RATIFICATION-RECORD-7.md) | Settled creator decisions. Binding. Read a Record section for provenance, an override, or an ambiguity, not by default. |
 | **CURRENT / implementation-facing** | [`domain/`](domain/), [`ux/`](ux/), [`ai/`](ai/), [`architecture/`](architecture/), and the ADRs in [`adr/`](adr/) (0001 to 0026) | The reconciled expression of the settled decisions. Build and specify from these. |
 | **CROSS-CUTTING TERMINOLOGY AUTHORITY** | [`GLOSSARY.md`](../GLOSSARY.md) (including its identifier-namespace table) | The vocabulary for every spec, ticket, test name and doc. Do not drift to a synonym it lists under _Avoid_. |
 | **VERIFICATION / HANDOFF EVIDENCE** | [`product/FINAL-AUDIT-79.md`](product/FINAL-AUDIT-79.md) | Shows the corpus was checked for contradictions and readiness, and lists the audit's rulings. Evidence that the handoff is sound. Not a competing source of product authority. |
@@ -25,7 +25,7 @@ Every file in the repo has one of these roles. The role decides how much weight 
 ## 2. Authority order
 
 1. **[Product Constitution](product/PRODUCT-CONSTITUTION.md)**, as amended. It is the highest authority. Approved amendments are applied to its body and listed in its Amendment log. Only the creator amends it. A downstream agent who finds a requirement unworkable writes a `CONSTITUTION AMENDMENT REQUIRED` proposal (section, current text, proposed text, reason) and does not design around it.
-2. **Creator Ratification Records 1 to 6.** A later Record controls an earlier one where they differ. Each Record controls over any ADR, domain, UX, AI or architecture doc, and over a prototype, where they differ. Where a Record is silent, earlier decisions stand. The Constitution stays above all Records unless it has been formally amended.
+2. **Creator Ratification Records 1 to 7.** A later Record controls an earlier one where they differ. Each Record controls over any ADR, domain, UX, AI or architecture doc, and over a prototype, where they differ. Where a Record is silent, earlier decisions stand. The Constitution stays above all Records unless it has been formally amended.
 3. **ADRs and the reconciled V2 docs** in `docs/domain/`, `docs/ux/`, `docs/ai/` and `docs/architecture/`. They sit at one tier. Where two differ and no Record settles it, the more specific document governs ([PROTOTYPE-RECONCILIATION.md §7](product/PROTOTYPE-RECONCILIATION.md#7-authority-notes-not-prototype-issues) applies the same test). Inside these docs, passages marked **[creator]** are ratified. The rest is agent-designed and settled for downstream use.
 4. **Everything else** (verification evidence, process records, prototypes, `_inputs/`) informs and never decides.
 
@@ -33,7 +33,7 @@ Every file in the repo has one of these roles. The role decides how much weight 
 
 Four nuances:
 
-- **Current docs normally express the Records.** The docs were reconciled to Records 1 to 6, so use the docs as the implementation-facing form. Open a Record when you need provenance, when a doc cites an override, or when two docs disagree.
+- **Current docs normally express the Records.** The docs were reconciled to Records 1 to 7, so use the docs as the implementation-facing form. Open a Record when you need provenance, when a doc cites an override, or when two docs disagree.
 - **Records 1 and 2 state a slightly different order** (Constitution, then Records and creator-ratified ADRs, then agent-drafted unratified decisions, then prototypes and history). The two are compatible: the final audit and [PROTOTYPE-RECONCILIATION.md §7](product/PROTOTYPE-RECONCILIATION.md#7-authority-notes-not-prototype-issues) found no genuine contradiction between a Record and an ADR or doc. If you find one, the Record controls. Report it instead of choosing silently.
 - **`FINAL-AUDIT-79.md` is evidence, not a source.** Its "rulings made during the audit" were written into the owning docs; read them there. Its own hand-off list orders sources by when they were audited; use the reading order in §3 instead. Where it calls a sign-off item provisional, Record 6 settled it.
 - **Settled does not mean exhaustive.** Each doc ends with a "Not decided here" section (where present) and a "Hand-offs" section. Those list the spec-level choices and what each doc passes on. They are the intended places for `/to-spec` to decide details. [PROTOTYPE-RECONCILIATION.md §7](product/PROTOTYPE-RECONCILIATION.md#7-authority-notes-not-prototype-issues) lists known tidy-ups and spec-level ambiguities. Resolve them at spec time, or record them as spec-level questions. Do not pick a winner silently.
@@ -48,7 +48,7 @@ Four nuances:
 6. Record sections only for provenance, an override, or an ambiguity. Each doc's opening paragraph cites the Record items that govern it.
 7. Prototypes or `_inputs/` only when specifically useful (§6, §7).
 
-Never load all six Records, every architecture doc, every prototype or the `_inputs/` corpora for a single task.
+Never load all seven Records, every architecture doc, every prototype or the `_inputs/` corpora for a single task.
 
 Largest files (open by section, not whole): the Constitution, [PERSISTENCE-AND-MEDIA](architecture/PERSISTENCE-AND-MEDIA.md), [PROTOTYPE-RECONCILIATION](product/PROTOTYPE-RECONCILIATION.md), [MODULE-ARCHITECTURE](architecture/MODULE-ARCHITECTURE.md), [PROVIDERS-AND-MODELS](domain/PROVIDERS-AND-MODELS.md), [SHOT-MODEL](domain/SHOT-MODEL.md), [GENERATION-PACKAGE](domain/GENERATION-PACKAGE.md), [OPERATIONAL-BASELINE](architecture/OPERATIONAL-BASELINE.md), [LINEAGE-AND-STALENESS](domain/LINEAGE-AND-STALENESS.md), [VOICE-AND-PERFORMANCE](domain/VOICE-AND-PERFORMANCE.md), [VERIFICATION-AND-OBSERVABILITY](architecture/VERIFICATION-AND-OBSERVABILITY.md), [JOB-LIFECYCLE](domain/JOB-LIFECYCLE.md), [AI-RESPONSIBILITY-MAP](ai/AI-RESPONSIBILITY-MAP.md), [Record 2](product/CREATOR-RATIFICATION-RECORD-2.md).
 

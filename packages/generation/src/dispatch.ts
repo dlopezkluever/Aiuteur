@@ -3,7 +3,7 @@ import { repairRequest, requestDigest, type ResolvedInputs } from "@aiuteur/comp
 import { g7Provenance, passed } from "@aiuteur/guards";
 import type { History } from "@aiuteur/history";
 import { LeaseLost, type Jobs } from "@aiuteur/jobs";
-import { gate, priceEntries, type Catalogue, type CredentialHandle, type PriceEntry, type ProviderTransport, type ReportedCost } from "@aiuteur/providers";
+import { gate, priceEntries, type AccountRoute, type Catalogue, type CredentialHandle, type PriceEntry, type ProviderTransport, type ReportedCost } from "@aiuteur/providers";
 import { derivedQuantities, runCounted, settleActual, upperBound, upperBoundMicros, type PricePolicy, type RunQuantities } from "@aiuteur/spend";
 import type { Clock, GenerationRow, Ids, JobRow, Leased, ReadTx, Scope, Store, WriteTx } from "@aiuteur/store";
 
@@ -37,6 +37,8 @@ export interface DispatchOptions {
   readonly credential: (scope: Scope, offeringId: string) => CredentialHandle | null;
   /** Injected (build rule R24): read only at composition roots. */
   readonly environment: Environment;
+  /** Whether an Account is a capped smoke or eval Account, the only route to a real transport in dev-live and staging (Record 7 DL7.4). */
+  readonly route: (scope: Scope) => AccountRoute;
   readonly clock: Clock;
   readonly ids: Ids;
   /** The staleness policy the creating estimate used (BUSINESS §4.3): a run's conservative exposure widens by the same rule. */
@@ -144,7 +146,7 @@ export function createDispatch(options: DispatchOptions) {
       operationClass: generation.operationClass, status: offering?.status,
       snapshot: { recorded: effective.profileSnapshotId, catalogue: offering?.profile.snapshotId, transport: transport?.profile.snapshotId ?? "" },
       credential, fit: outgoing.fit, digest: { expected: outgoing.expected, recorded: outgoing.digest },
-      estimate: generation.estimate as never, estimateConfirmed: false, environment: options.environment, transportKind: transport?.kind ?? "real",
+      estimate: generation.estimate as never, estimateConfirmed: false, environment: options.environment, transportKind: transport?.kind ?? "real", route: options.route(scope),
     });
     if (verdict.result === "refused" || !transport || !credential) {
       const reason = verdict.result === "refused" ? `gate:${verdict.clause}:${verdict.reason}` : "gate:transport:absent";
