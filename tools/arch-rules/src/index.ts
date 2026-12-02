@@ -163,7 +163,7 @@ function checkFile(path: string, text: string, resolveFrom: (path: string, speci
       }
     });
     for (const { value, start } of specifiers) {
-      if (!mayImportTesting && into(value, TESTING_DIR)) report("R19", start, `non-test module imports testing/ ("${value}"); only tests and local, ci and staging composition roots may`);
+      if (!mayImportTesting && into(value, TESTING_DIR)) report("R19", start, `non-test module imports testing/ ("${value}"); only tests and local, ci, dev-live and staging composition roots may`);
       if (client) {
         const resolved = resolveFrom(path, value);
         const reachesAiuteur = value.startsWith("@aiuteur/") || (resolved !== null && /^(packages|apps|tools)\//.test(resolved) && !resolved.startsWith(CLIENT_DIR));

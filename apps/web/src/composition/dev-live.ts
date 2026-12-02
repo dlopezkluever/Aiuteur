@@ -17,7 +17,7 @@ import { createWorkflows, type Execution } from "@aiuteur/workflows";
 import { characterKind } from "@aiuteur/world";
 import {
   capturedProposal, FAKE_TEXT_PROFILE, FakeBlobStore, FakeMailer, FakeTransport, GP_S_PROPOSALS, rates, SYNTHETIC_CATALOGUE_DATA, TEST_PRICE_POLICY,
-  testCredential, uuidv7, type EvalCase, type RecordedProposal, type Sample,
+  testCredential, TREATMENT_DRAFT_EVAL_SET, uuidv7, type EvalCase, type RecordedProposal, type Sample,
 } from "@aiuteur/testing";
 
 /**
@@ -167,6 +167,9 @@ export async function composeDevLive(options: DevLiveOptions) {
   };
 }
 export type DevLive = Awaited<ReturnType<typeof composeDevLive>>;
+
+/** The eval set the runner samples (VERIFICATION §7.2), handed to the capture script by this root (R19: scripts do not import `testing/`). */
+export const EVAL_SET = TREATMENT_DRAFT_EVAL_SET;
 
 /**
  * The capture and sampling runner (#226; VERIFICATION §3.5, §7.1, §7.2). Runs each eval case k times on the eval Account,

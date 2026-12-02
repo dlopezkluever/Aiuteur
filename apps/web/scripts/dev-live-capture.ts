@@ -11,8 +11,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { Pool } from "pg";
 import { migrateDatabase } from "@aiuteur/store";
-import { TREATMENT_DRAFT_EVAL_SET } from "@aiuteur/testing";
-import { composeDevLive, isLocalEndpoint, runCapture } from "../src/composition/dev-live.ts";
+import { composeDevLive, EVAL_SET as TREATMENT_DRAFT_EVAL_SET, isLocalEndpoint, runCapture } from "../src/composition/dev-live.ts";
 
 const arg = (name: string, fallback: number) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -70,6 +69,10 @@ try {
     console.log(JSON.stringify({ id, stopped: run.stopped, samples: run.samples.length, proposals: live.length, spentMicros: run.spentMicros, overall: run.report.overall }, null, 2));
   } finally { await root.close(); }
 } finally {
-  await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+  // Without FORCE: a closing pool's last connection may still be ending; terminating it would raise in that pool. Wait instead.
+  for (let attempt = 0; ; attempt++) {
+    try { await admin.query(`DROP DATABASE IF EXISTS ${name}`); break; }
+    catch (error) { if (attempt >= 50) throw error; await new Promise((resolve) => setTimeout(resolve, 100)); }
+  }
   await admin.end();
 }

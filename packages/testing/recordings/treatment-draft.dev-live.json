@@ -1,0 +1,365 @@
+{
+  "evidence": "EV-226-dev-live-20261202T0125",
+  "proposals": [
+    {
+      "operation": "treatment.draft",
+      "step": 1,
+      "response": "A lighthouse keeper discovers a peculiar radio that broadcasts tomorrow's weather forecasts. He warns his daughter, \"Don't trust the calm ones.\" She replies, \"I never have.\"",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "The lighthouse keeper finds a radio that only picks up tomorrow's weather. He tells his daughter, \"Don't trust the calm ones.\" She answers, \"I never have.\"\n",
+        "generationId": "01a2345b-6295-70a7-8a89-2160f618726d",
+        "requestDigest": "sha256:b09a1c8352abe3fd242b95399a7007e9b5df9d3e568747c0677439f46435d821",
+        "responseDigest": "sha256:54d504449b9162654263e3dca8bd59cc2036314b0632e53e7d5cc25225be2492",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 2,
+      "response": "A lighthouse keeper discovers a peculiar radio that only receives tomorrow's weather reports. He cautions his daughter, \"Don't trust the calm ones.\" She readily agrees, replying, \"I never have.\"",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "The lighthouse keeper finds a radio that only picks up tomorrow's weather. He tells his daughter, \"Don't trust the calm ones.\" She answers, \"I never have.\"\n",
+        "generationId": "01a2345b-64b8-735e-84e5-004985bc97f1",
+        "requestDigest": "sha256:b09a1c8352abe3fd242b95399a7007e9b5df9d3e568747c0677439f46435d821",
+        "responseDigest": "sha256:29af8941a202d7cae622e0ea6ba643ad0de245e01da564edf6a1bef53c775dff",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 3,
+      "response": "A lighthouse keeper discovers a radio that can only receive tomorrow's weather reports. He warns his daughter, \"Don't trust the calm ones.\" She replies, \"I never have.\"",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "The lighthouse keeper finds a radio that only picks up tomorrow's weather. He tells his daughter, \"Don't trust the calm ones.\" She answers, \"I never have.\"\n",
+        "generationId": "01a2345b-665d-7088-9cfb-4cbdcd54b376",
+        "requestDigest": "sha256:b09a1c8352abe3fd242b95399a7007e9b5df9d3e568747c0677439f46435d821",
+        "responseDigest": "sha256:27e2de9455ae0bd17617c90cd127249f5f041d05e8f7b7f46feaef000b396ddf",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 4,
+      "response": "At dawn, the fishwife calls out, \"Fresh from the cold water!\" A boy beside her notes, \"She says that every day.\" The market remains quiet, with no one buying fish until the bells ring.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "In the market at dawn the fishwife shouts «Fresh from the cold water!» and the boy beside her whispers «She says that every day.» Nobody buys until the bells ring.\n",
+        "generationId": "01a2345b-6831-7c1b-8ab3-613547940dff",
+        "requestDigest": "sha256:1bdc6dbf8c50c168f3fed98e62ec4921f3ed52188bf8ad56049981fd2690cf35",
+        "responseDigest": "sha256:5813d954f22c465d1c860884b7ef57d256ac3f19050c39749c510eeb7f3e8505",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 5,
+      "response": "In the pre-dawn market, a fishwife loudly proclaims, \"Fresh from the cold water!\" A boy standing nearby reveals, \"She says that every day.\" The market remains quiet, with no one purchasing goods until the church bells begin to ring.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "In the market at dawn the fishwife shouts «Fresh from the cold water!» and the boy beside her whispers «She says that every day.» Nobody buys until the bells ring.\n",
+        "generationId": "01a2345b-6a1f-7937-9cf9-b3c94efedd3d",
+        "requestDigest": "sha256:1bdc6dbf8c50c168f3fed98e62ec4921f3ed52188bf8ad56049981fd2690cf35",
+        "responseDigest": "sha256:dfdfe0f98460b7963373aa24c6222aa951d226764cab9e987c2d75cc76e57c75",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 6,
+      "response": "At dawn, in the market, a fishwife calls out \"Fresh from the cold water!\" A boy beside her remarks, \"She says that every day.\" No one makes a purchase until the bells ring.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "In the market at dawn the fishwife shouts «Fresh from the cold water!» and the boy beside her whispers «She says that every day.» Nobody buys until the bells ring.\n",
+        "generationId": "01a2345b-6bf1-7b3d-b1c9-3d16aa974e23",
+        "requestDigest": "sha256:1bdc6dbf8c50c168f3fed98e62ec4921f3ed52188bf8ad56049981fd2690cf35",
+        "responseDigest": "sha256:2068a51f7aedb17689fabb4dabc4364bfd6b84c9244d6267a83990aad9652283",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 7,
+      "response": "Two sisters inherit an orchard that has been barren for nine years. The elder sister wishes to sell the property, but the younger sister has a different idea. She plants a single graft in the orchard and patiently waits through a long spring, hoping for a sign or an answer from the land.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Two sisters inherit an orchard that has not fruited in nine years. The elder wants to sell; the younger plants a single graft and waits through one long spring for an answer.\n",
+        "generationId": "01a2345b-6dae-7c1b-89a4-9ec537ab1504",
+        "requestDigest": "sha256:5561a5924c228233419879b7450004da8c01fb2c1d3be38bb5b1b4ca78a58ae5",
+        "responseDigest": "sha256:bfc1151433ea63be649facd9938c2f06eafd3a02d9ef3225211fecbac7b6f2ef",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 8,
+      "response": "Two sisters inherit an orchard that has been barren for nine years. The elder sister wants to sell the property. The younger sister, however, has a different plan. She plants a single graft in the orchard. She then waits through one long spring, patiently anticipating the answer the graft will provide.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Two sisters inherit an orchard that has not fruited in nine years. The elder wants to sell; the younger plants a single graft and waits through one long spring for an answer.\n",
+        "generationId": "01a2345b-6f88-7dd6-9123-0ba732981d2e",
+        "requestDigest": "sha256:5561a5924c228233419879b7450004da8c01fb2c1d3be38bb5b1b4ca78a58ae5",
+        "responseDigest": "sha256:4010d6244cdf162f4b71a903a40f4ac3e26220f33c81c218f51fd61781d83939",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 9,
+      "response": "Two sisters inherit an orchard that has been barren for nine years. The elder sister wishes to sell the property, but the younger sister has a different plan. She plants a single graft and then patiently waits through a long spring, hoping for a sign, an answer from the land itself.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Two sisters inherit an orchard that has not fruited in nine years. The elder wants to sell; the younger plants a single graft and waits through one long spring for an answer.\n",
+        "generationId": "01a2345b-713a-7354-8317-a4836ce4e7ad",
+        "requestDigest": "sha256:5561a5924c228233419879b7450004da8c01fb2c1d3be38bb5b1b4ca78a58ae5",
+        "responseDigest": "sha256:f25684aa771e21268044fb76e81253f96719170cdffa9a73c0217084d476e69c",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 10,
+      "response": "Mara operates the night ferry, a solitary vessel connecting two islands estranged by silence. One harsh winter, her ferry's engine falters mid-crossing, leaving her adrift. She faces a critical decision: which silent shore will she be drawn towards?",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Mara runs the night ferry between two islands that no longer speak to each other. One winter the engine fails halfway across, and she has to choose which shore to drift toward.\n",
+        "generationId": "01a2345b-7331-7e6c-8591-572f0d2de54c",
+        "requestDigest": "sha256:2df69d22c6cea4f1990df03500edac34231aa1b2add41525020554d77e821546",
+        "responseDigest": "sha256:6c9766c8e93ef4dcc396e588b39d6f1f71c70bc91737b11c79e8f7d4645d3907",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 11,
+      "response": "Mara operates the night ferry, a solitary vessel navigating the icy waters between two islands that have fallen into silence. One brutal winter, with the ferry's engine sputtering and failing mid-crossing, she finds herself adrift. The choice weighs heavily upon her: which estranged shore will she allow the current to carry her towards?",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Mara runs the night ferry between two islands that no longer speak to each other. One winter the engine fails halfway across, and she has to choose which shore to drift toward.\n",
+        "generationId": "01a2345b-752a-7901-84f4-03ab7e612386",
+        "requestDigest": "sha256:2df69d22c6cea4f1990df03500edac34231aa1b2add41525020554d77e821546",
+        "responseDigest": "sha256:7aafac4c86e6cd9cf07a32618cd1e0672feca05d71598cadf93abfb7b934c379",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 12,
+      "response": "Mara operates the night ferry that connects two islands now estranged. During a harsh winter, the ferry's engine malfunctions mid-passage, forcing Mara into a desperate choice: which island will she drift towards?",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Mara runs the night ferry between two islands that no longer speak to each other. One winter the engine fails halfway across, and she has to choose which shore to drift toward.\n",
+        "generationId": "01a2345b-775d-7818-a285-feefd4b35546",
+        "requestDigest": "sha256:2df69d22c6cea4f1990df03500edac34231aa1b2add41525020554d77e821546",
+        "responseDigest": "sha256:71d5c9ee4d199e0b1f157fc18e8e497cdc8e092d24ce39ac79928ef01b3a63eb",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 13,
+      "response": "Old Teodor guards the last bridge out of the valley, his speech echoing his father's. He tells a surveyor that no one will cross that night unless the lamp has been lit twice. The surveyor laughs and instructs him to light it twice.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Old Teodor guards the last bridge out of the valley and speaks the way his father did. “Ain't nobody crossing tonight, 'less the lamp's been lit twice,” he says. The surveyor laughs, “Then light it twice, old man.”\n",
+        "generationId": "01a2345b-78d9-710d-9886-6d085e1f3f90",
+        "requestDigest": "sha256:fdd0171cb85cdc1db13d9bb048bffe44048aa0935ec23b3cd16dbf5ca2e3fc1b",
+        "responseDigest": "sha256:aa5726740c7218412e90341f51c27a5d2456cc29a486cd05a7574d4bbe91d01f",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 14,
+      "response": "Old Teodor, guardian of the last bridge leaving the valley, speaks with the wisdom of his father. He warns that no one will pass that night unless the lamp has been lit twice. The surveyor, amused, challenges him to light it twice.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Old Teodor guards the last bridge out of the valley and speaks the way his father did. “Ain't nobody crossing tonight, 'less the lamp's been lit twice,” he says. The surveyor laughs, “Then light it twice, old man.”\n",
+        "generationId": "01a2345b-7ac4-7a1d-a245-3de547342b7b",
+        "requestDigest": "sha256:fdd0171cb85cdc1db13d9bb048bffe44048aa0935ec23b3cd16dbf5ca2e3fc1b",
+        "responseDigest": "sha256:8581512cf1fed8978bab414152114d2448b17e421e0fffc4378abd6b7df4fec1",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 15,
+      "response": "Old Teodor, the guardian of the valley's last bridge, speaks in the traditional manner of his forefathers. He declares that no one will cross that night unless the lamp has been lit twice. The surveyor, unconcerned, instructs him to light it twice.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Old Teodor guards the last bridge out of the valley and speaks the way his father did. “Ain't nobody crossing tonight, 'less the lamp's been lit twice,” he says. The surveyor laughs, “Then light it twice, old man.”\n",
+        "generationId": "01a2345b-7c81-73d1-b268-709abb585881",
+        "requestDigest": "sha256:fdd0171cb85cdc1db13d9bb048bffe44048aa0935ec23b3cd16dbf5ca2e3fc1b",
+        "responseDigest": "sha256:57bbec6688611d7307893a25ced5814b87387ca5e69ccecabe9678a711883c41",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 16,
+      "response": "Mara operates the night ferry between two islands that have ceased communication. One winter, an un-ticketed passenger boards and presents Mara with a letter addressed to both island mayors. He issues an ultimatum: deliver the letter, or no one will be allowed to cross the water again.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Mara runs the night ferry between two islands that no longer speak to each other. One winter a passenger boards with no ticket and a letter addressed to both mayors. “Deliver it,” he says, “or nobody crosses again.”\n",
+        "generationId": "01a2345b-7edd-7485-b121-4f6ee73746c1",
+        "requestDigest": "sha256:59db4e902cc39e50d5a40607949b0a6d563041df71136b47d599b7e3c6c5765e",
+        "responseDigest": "sha256:bc768eed02e9382066ac714a78f46fcf93d1c8560477a960402cea0e2b3cb6a9",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 17,
+      "response": "Mara operates the night ferry connecting two islands estranged from each other. One winter, an un-ticketed passenger boards and presents her with a letter meant for both mayors. He issues an ultimatum: deliver it, or the ferry service will cease.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Mara runs the night ferry between two islands that no longer speak to each other. One winter a passenger boards with no ticket and a letter addressed to both mayors. “Deliver it,” he says, “or nobody crosses again.”\n",
+        "generationId": "01a2345b-809c-7650-bbb7-ee11c0badb2f",
+        "requestDigest": "sha256:59db4e902cc39e50d5a40607949b0a6d563041df71136b47d599b7e3c6c5765e",
+        "responseDigest": "sha256:93f4d4899989a691f26fff4c977a26893c522df403e2fc2791180df620332da8",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    },
+    {
+      "operation": "treatment.draft",
+      "step": 18,
+      "response": "Mara operates the night ferry connecting two islands that are estranged. One winter, a passenger boards without a ticket. He carries a letter intended for both mayors and warns Mara that if it isn't delivered, no one will be allowed to cross the water again.",
+      "source": {
+        "kind": "dev-live",
+        "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+        "capturedOn": "2026-12-02",
+        "input": "Mara runs the night ferry between two islands that no longer speak to each other. One winter a passenger boards with no ticket and a letter addressed to both mayors. “Deliver it,” he says, “or nobody crosses again.”\n",
+        "generationId": "01a2345b-827d-7480-9483-9ac48eb29483",
+        "requestDigest": "sha256:59db4e902cc39e50d5a40607949b0a6d563041df71136b47d599b7e3c6c5765e",
+        "responseDigest": "sha256:405c43896fcf1b350143a8aa41be6058504cfffbc209340a8429e2b208f5e1d9",
+        "verdict": {
+          "pass": true,
+          "guards": [
+            "G1"
+          ]
+        }
+      }
+    }
+  ]
+}
