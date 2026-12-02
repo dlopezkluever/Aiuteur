@@ -20,3 +20,4 @@ export * from "./mock-server.ts";
 export * from "./fake-blob-store.ts";
 export * from "./conformance/blob-store.ts";
 export * from "./images.ts";
+export * from "./eval.ts";

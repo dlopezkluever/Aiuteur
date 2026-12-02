@@ -92,6 +92,11 @@ function readTx(client: PoolClient): ReadTx {
         "SELECT d.* FROM accounts.decision d JOIN accounts.object o ON o.object_id = d.object_id WHERE d.project_id = $1 AND d.type = $2 AND o.kind = $3 ORDER BY d.created_at DESC, d.action_group DESC LIMIT 1", [project, type, kind]);
       return rows[0] ? decisionRow(rows[0]) : null;
     },
+    async spendFacts(since: string) {
+      const { rows } = await client.query<{ created_at: Date; estimate: unknown; actual: unknown }>(
+        "SELECT g.created_at, g.estimate, s.actual FROM accounts.generation g LEFT JOIN accounts.generation_settlement s ON s.generation_id = g.generation_id WHERE g.created_at >= $1 ORDER BY g.created_at, g.generation_id", [since]);
+      return rows.map((row) => ({ createdAt: row.created_at.toISOString(), estimate: row.estimate, actual: row.actual ?? null }));
+    },
     async events(after: number) {
       const { rows } = await client.query<accounts_event>("SELECT * FROM accounts.event WHERE sequence > $1 ORDER BY sequence", [after]);
       return rows.map((row) => eventSchema.parse({ ...(row.payload as object), accountId: row.account_id, sequence: row.sequence, type: row.type, occurredAt: row.occurred_at.toISOString() }));

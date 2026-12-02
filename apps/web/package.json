@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/server.ts",
-    "./composition/ci": "./src/composition/ci.ts"
+    "./composition/ci": "./src/composition/ci.ts",
+    "./composition/dev-live": "./src/composition/dev-live.ts"
   },
   "dependencies": {
     "@aiuteur/accounts": "workspace:*",
@@ -27,6 +28,7 @@
     "@aiuteur/testing": "workspace:*",
     "@types/pg": "^8.16.0",
     "pg": "^8.16.3",
-    "playwright": "^1.56.0"
+    "playwright": "^1.56.0",
+    "@aiuteur/spend": "workspace:*"
   }
 }

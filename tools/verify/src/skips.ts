@@ -24,6 +24,7 @@ export const REQUIRED_SUITES: readonly string[] = [
   "packages/testing/test/vc6.test.ts",
   "apps/web/test/e1.test.ts",
   "apps/web/test/e1-world.test.ts",
+  "apps/web/test/dev-live.test.ts",
   "tools/arch-rules/test/arch-rules.test.ts",
   "tools/arch-rules/test/ei12.test.ts",
   "tools/arch-rules/test/static-rules.test.ts",
