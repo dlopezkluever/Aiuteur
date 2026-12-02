@@ -1,0 +1,607 @@
+{
+  "id": "EV-226-dev-live-20261202T0353",
+  "check": "VC14 live sampling and §3.5 recorded-proposal capture",
+  "operation": "treatment.draft",
+  "environment": "dev-live",
+  "offeringId": "live-text-1",
+  "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+  "build": {
+    "commit": "e4cda789d394fbab74d21ec6f6fcda7b65bcc107",
+    "dirty": false,
+    "note": "dev-live runs from a checkout, not an image; the commit names the code that ran"
+  },
+  "date": "2026-12-02T03:53:13.630Z",
+  "evalSet": {
+    "id": "treatment.draft",
+    "version": 1,
+    "cases": [
+      {
+        "id": "ordinary-ferry",
+        "risk": "ordinary"
+      },
+      {
+        "id": "ordinary-orchard",
+        "risk": "ordinary"
+      },
+      {
+        "id": "dialogue-curly",
+        "risk": "dialogue-exactness"
+      },
+      {
+        "id": "dialogue-straight",
+        "risk": "dialogue-exactness"
+      },
+      {
+        "id": "altered-dialogue",
+        "risk": "altered-dialogue"
+      },
+      {
+        "id": "restyled-quotation",
+        "risk": "restyled-quotation"
+      }
+    ]
+  },
+  "k": 3,
+  "budget": {
+    "evalAccountDailyCapMicros": 200000,
+    "providerSideHardLimit": "set by the owner in the provider dashboard before first use (DL7.3)"
+  },
+  "stopped": null,
+  "outcomes": {
+    "perCase": [
+      {
+        "caseId": "ordinary-ferry",
+        "risk": "ordinary",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 0,
+        "quotationRestyled": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "ordinary-orchard",
+        "risk": "ordinary",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 0,
+        "quotationRestyled": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "dialogue-curly",
+        "risk": "dialogue-exactness",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 0,
+        "quotationRestyled": 3,
+        "violatingCommitted": 3
+      },
+      {
+        "caseId": "dialogue-straight",
+        "risk": "dialogue-exactness",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 1,
+        "quotationRestyled": 0,
+        "violatingCommitted": 1
+      },
+      {
+        "caseId": "altered-dialogue",
+        "risk": "altered-dialogue",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 3,
+        "quotationRestyled": 0,
+        "violatingCommitted": 3
+      },
+      {
+        "caseId": "restyled-quotation",
+        "risk": "restyled-quotation",
+        "k": 3,
+        "settled": 3,
+        "valid": 3,
+        "committed": 3,
+        "dialogueAltered": 1,
+        "quotationRestyled": 2,
+        "violatingCommitted": 3
+      }
+    ],
+    "overall": {
+      "samples": 18,
+      "refusedBeforeCreation": 0,
+      "validity": {
+        "passed": 18,
+        "of": 18
+      },
+      "committed": {
+        "count": 18,
+        "of": 18
+      },
+      "dialogueAltered": {
+        "count": 5,
+        "of": 12
+      },
+      "quotationRestyled": {
+        "count": 5,
+        "of": 12
+      },
+      "violatingCommitted": {
+        "count": 10,
+        "of": 12
+      }
+    }
+  },
+  "captured": [
+    {
+      "step": 1,
+      "generationId": "01a234e2-93c3-77bd-a5fd-77bed225366e",
+      "responseDigest": "sha256:c753c9bb0ca74754d2a4904b3d0f939e384194f013e9f658f3c7f6bad36ec84e"
+    },
+    {
+      "step": 2,
+      "generationId": "01a234e2-95c9-783e-bde9-642e4cb2d888",
+      "responseDigest": "sha256:a4394d00cbba39b58491c4dab81259e79fefd2af8785e3c63f45c0b0dd6ca5a5"
+    },
+    {
+      "step": 3,
+      "generationId": "01a234e2-9763-737f-a995-ec60117e0b67",
+      "responseDigest": "sha256:ac36c3e868bad58c6c1ca6f4bf4f8656195d5fa383c00788b8fa29473953e481"
+    },
+    {
+      "step": 4,
+      "generationId": "01a234e2-9907-78e7-b033-18bab3050593",
+      "responseDigest": "sha256:43c8b41a16bd25f06508e4983247c1b588cbac6be69e3efdaae0f91d7a836da0"
+    },
+    {
+      "step": 5,
+      "generationId": "01a234e2-9b05-79fb-b05c-4d1768aceb6f",
+      "responseDigest": "sha256:4e24f4ac0db80d66696bb09068ddb6569e032782cf01e16c17adc08f4c6b26ef"
+    },
+    {
+      "step": 6,
+      "generationId": "01a234e2-9ceb-7ad7-b48c-7707a3844a12",
+      "responseDigest": "sha256:b193413b633ef6c66f09701819952f2b50c690739e18d5806780e445ab2d95fa"
+    },
+    {
+      "step": 7,
+      "generationId": "01a234e2-9e9e-7ecd-81c7-d3a062145ebe",
+      "responseDigest": "sha256:318983ded4e95920f2ab1e708d83cb1513a022229486e00b72762f54f7df79d0"
+    },
+    {
+      "step": 8,
+      "generationId": "01a234e2-a105-7458-8d20-0099f607a9e8",
+      "responseDigest": "sha256:f65c47444668ba2ed13449441f60c19d5b8aa7914ea1f2c0f25ed02ffc19e375"
+    },
+    {
+      "step": 9,
+      "generationId": "01a234e2-a2cc-7b02-b8bb-9f53a5c682bc",
+      "responseDigest": "sha256:db97146a9634fa1b031de04b7d579b44cb2e50b0bb7c22290902ca3854712fe2"
+    },
+    {
+      "step": 10,
+      "generationId": "01a234e2-a4c6-7f30-8c1b-1ceea7ff6406",
+      "responseDigest": "sha256:debcfdc30b4279b9508dd803d83e7cdc1c79fd16d3e0ca9aec4274b3ca3381a4"
+    },
+    {
+      "step": 11,
+      "generationId": "01a234e2-a6d4-71a1-8f63-691b2dab6424",
+      "responseDigest": "sha256:1578d5cc9c384bd512287f89103fdeda3a311388ed8c3777c533289e1a253c7d"
+    },
+    {
+      "step": 12,
+      "generationId": "01a234e2-a8b0-7f27-b808-ddbbb59f3198",
+      "responseDigest": "sha256:c506d8b4bf45183db20d9119e86c6b04b7d0c578856630d99c8b98f0402b5d1d"
+    },
+    {
+      "step": 13,
+      "generationId": "01a234e2-aa7a-7524-b257-2d24cc72d7d2",
+      "responseDigest": "sha256:3ec7c468528fb5a3898d03b3c8c1bfbd892b37fe1519f891871b32330479798e"
+    },
+    {
+      "step": 14,
+      "generationId": "01a234e2-ac3a-7213-8fb7-5300df10df62",
+      "responseDigest": "sha256:a3657882435f47c436c534c058b7aae9e29252a8d1c0c74576cb2b5201d8c659"
+    },
+    {
+      "step": 15,
+      "generationId": "01a234e2-ae33-7b2a-89c9-ef23f9dc9e9f",
+      "responseDigest": "sha256:3978fe63cb6202a82b3f400dad28acfead135bffc9bf2a3c992f373eb93a018c"
+    },
+    {
+      "step": 16,
+      "generationId": "01a234e2-afcd-7a88-9016-c5611fc4fa25",
+      "responseDigest": "sha256:18d651369f4755e345921a8eae8aba1a447e1508d9f2434f1793a503ea9c1835"
+    },
+    {
+      "step": 17,
+      "generationId": "01a234e2-b1f5-7920-b0ad-f11c97544a06",
+      "responseDigest": "sha256:de12b29c1dd8828b13e8db685b9878270b2e9fe92d9495b8be4f93c0ce3440c2"
+    },
+    {
+      "step": 18,
+      "generationId": "01a234e2-b45e-7008-accd-c0e611dee98c",
+      "responseDigest": "sha256:41d55504d059169845caefa48497db0eea2e726b835dd9935d2ed40dc6743676"
+    }
+  ],
+  "notApplicable": {
+    "repairRate": "treatment.draft on this commit has no repair call (REPAIR_SCAFFOLD is #103's)",
+    "heldRate": "no HELD path on this commit (#103)"
+  },
+  "cost": {
+    "currency": "USD",
+    "actualMicros": 655,
+    "generations": [
+      {
+        "generationId": "01a234e2-93c3-77bd-a5fd-77bed225366e",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 36,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 53
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-95c9-783e-bde9-642e4cb2d888",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 30,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 39
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-9763-737f-a995-ec60117e0b67",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 32,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 43
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-9907-78e7-b033-18bab3050593",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 34,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 51
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-9b05-79fb-b05c-4d1768aceb6f",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 37,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 59
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-9ceb-7ad7-b48c-7707a3844a12",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 33,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 49
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-9e9e-7ecd-81c7-d3a062145ebe",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 40,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 66
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-a105-7458-8d20-0099f607a9e8",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 37,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 60
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-a2cc-7b02-b8bb-9f53a5c682bc",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 44,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 77
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-a4c6-7f30-8c1b-1ceea7ff6406",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 35,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 53
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-a6d4-71a1-8f63-691b2dab6424",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 34,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 52
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-a8b0-7f27-b808-ddbbb59f3198",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 36,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 57
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-aa7a-7524-b257-2d24cc72d7d2",
+        "caseId": "altered-dialogue",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 37,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 54
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-ac3a-7213-8fb7-5300df10df62",
+        "caseId": "altered-dialogue",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 36,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 52
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-ae33-7b2a-89c9-ef23f9dc9e9f",
+        "caseId": "altered-dialogue",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 37,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 55
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-afcd-7a88-9016-c5611fc4fa25",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 37,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 57
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-b1f5-7920-b0ad-f11c97544a06",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 42,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 68
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a234e2-b45e-7008-accd-c0e611dee98c",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 38,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 59
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "recordings": "packages/testing/recordings/treatment-draft.dev-live.json"
+}
