@@ -58,6 +58,8 @@ try {
       date: started.toISOString(), evalSet: { id: TREATMENT_DRAFT_EVAL_SET.id, version: TREATMENT_DRAFT_EVAL_SET.version, cases: TREATMENT_DRAFT_EVAL_SET.cases.map((c) => ({ id: c.id, risk: c.risk })) },
       k, budget: { evalAccountDailyCapMicros: dailyMicros, providerSideHardLimit: "set by the owner in the provider dashboard before first use (DL7.3)" },
       stopped: run.stopped, outcomes: run.report,
+      // Binds the recordings file to this run: `loadRecordings` refuses any proposal whose pair is not listed here.
+      captured: live.map((p) => ({ step: p.step, generationId: p.source.generationId, responseDigest: p.source.responseDigest })),
       notApplicable: { repairRate: "treatment.draft on this commit has no repair call (REPAIR_SCAFFOLD is #103's)", heldRate: "no HELD path on this commit (#103)" },
       cost: { currency: "USD", actualMicros: run.spentMicros, generations: run.samples.filter((s) => s.generation !== null).map((s) => ({ generationId: s.generation!.generationId, caseId: s.caseId, outcome: s.generation!.outcome?.outcome ?? null, actual: s.generation!.outcome?.actual ?? null })) },
       recordings: "packages/testing/recordings/treatment-draft.dev-live.json",

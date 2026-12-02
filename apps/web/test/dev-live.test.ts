@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -162,8 +163,22 @@ describe("the capture and sampling runner", () => {
     const forged = { operation: "treatment.draft", step: 1, response: "Hand-written.", source: { kind: "dev-live", profileSnapshotId: "x", capturedOn: "2026-12-02", input: "x", generationId: "x", requestDigest: "x", responseDigest: "x", verdict: null } } as unknown as RecordedProposal;
     expect(() => new FakeTransport({ profile: FAKE_TEXT_PROFILE, clock: new ManualClock(), webhookSecret: "s", proposals: [forged] })).toThrow(/claims dev-live but was not captured/);
     const file = recordingsFileSchema.parse(JSON.parse(readFileSync(RECORDINGS, "utf8")));
+    const evidence = evidenceFor(file.evidence);
     const edited = { ...file, proposals: file.proposals.map((p, i) => (i === 0 ? { ...p, response: `${p.response} (tidied)` } : p)) };
-    expect(() => loadRecordings(edited)).toThrow(/does not match its stored digest/);
+    expect(() => loadRecordings(edited, evidence)).toThrow(/does not match its stored digest/);
+  });
+
+  it("a forged recording with its digest recomputed is refused: the pair must be in the evidence record the capture run wrote", () => {
+    const file = recordingsFileSchema.parse(JSON.parse(readFileSync(RECORDINGS, "utf8")));
+    const evidence = evidenceFor(file.evidence);
+    const response = "Entirely hand-written by a person, never sent by any model.";
+    const responseDigest = `sha256:${createHash("sha256").update(response).digest("hex")}`;
+    const forged = { ...file, proposals: file.proposals.map((p, i) => (i === 0 ? { ...p, response, source: { ...p.source, responseDigest } } : p)) };
+    expect(() => loadRecordings(forged, evidence)).toThrow(/not in evidence record/);
+    // Moving a real response under another Generation's id is refused too, and so is the wrong evidence record.
+    const swapped = { ...file, proposals: file.proposals.map((p, i) => (i === 0 ? { ...p, source: { ...p.source, generationId: file.proposals[1]!.source.generationId } } : p)) };
+    expect(() => loadRecordings(swapped, evidence)).toThrow(/not in evidence record/);
+    expect(() => loadRecordings(file, { ...evidence, id: "EV-other" })).toThrow(/names evidence record/);
   });
 
   it("dialogueCheck tells altered words from restyled marks, with expectations read from the input", () => {
@@ -175,10 +190,13 @@ describe("the capture and sampling runner", () => {
 });
 
 const RECORDINGS = new URL("../../../packages/testing/recordings/treatment-draft.dev-live.json", import.meta.url);
+/** The evidence record the capture run wrote next to the recordings it names. */
+const evidenceFor = (id: string): Record<string, unknown> => JSON.parse(readFileSync(new URL(`../../../change-records/T0-06a/${id}.json`, import.meta.url), "utf8"));
 
 describe("dev-live recorded proposals replay", () => {
   it("each stored dev-live proposal replays by (operation, step) through the fake and the unmodified treatment.draft path, to the verdict it was recorded with", async () => {
-    const proposals = loadRecordings(JSON.parse(readFileSync(RECORDINGS, "utf8")));
+    const data = JSON.parse(readFileSync(RECORDINGS, "utf8")) as { evidence: string };
+    const proposals = loadRecordings(data, evidenceFor(data.evidence));
     expect(proposals.length).toBeGreaterThan(0);
     expect(proposals.every((p) => p.source.kind === "dev-live")).toBe(true);
     const provider = stubProvider();

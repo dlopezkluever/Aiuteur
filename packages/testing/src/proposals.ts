@@ -78,11 +78,29 @@ const recordingSchema = z.strictObject({
 /** A recordings file as the capture runner writes it. */
 export const recordingsFileSchema = z.strictObject({ evidence: z.string().min(1), proposals: z.array(recordingSchema).min(1) });
 
-/** Reads a recordings file back into recorded proposals. Every response must equal its stored digest, so an edited output is refused. */
-export function loadRecordings(data: unknown): readonly RecordedProposal[] {
+/**
+ * The part of a content-free evidence record (VERIFICATION §3.4) that binds recordings to the run that captured them: the
+ * capture script writes one (Generation id, response digest) pair per proposal it stored.
+ */
+export const captureEvidenceSchema = z.object({
+  id: z.string().min(1),
+  captured: z.array(z.strictObject({ step: z.int().min(1), generationId: z.uuidv7(), responseDigest: z.string().min(1) })).min(1),
+});
+
+/**
+ * Reads a recordings file back into recorded proposals, bound to the evidence record the same capture run wrote. A proposal is
+ * refused when its response does not match its digest (an edited output), or when its (Generation id, response digest) pair is
+ * not in that evidence record (a forgery, even with its digest recomputed). A file-based scheme cannot do more: forging a
+ * recording now also needs an edit to the evidence record, which review sees.
+ */
+export function loadRecordings(data: unknown, evidence: unknown): readonly RecordedProposal[] {
   const file = recordingsFileSchema.parse(data);
+  const record = captureEvidenceSchema.parse(evidence);
+  if (record.id !== file.evidence) throw new Error(`the recordings file names evidence record ${file.evidence}, not ${record.id}`);
+  const listed = new Set(record.captured.map((c) => `${c.generationId}|${c.responseDigest}`));
   return file.proposals.map((p) => {
     if (digest(p.response) !== p.source.responseDigest) throw new Error(`recorded proposal step ${p.step} does not match its stored digest: an edited output is not a recording`);
+    if (!listed.has(`${p.source.generationId}|${p.source.responseDigest}`)) throw new Error(`recorded proposal step ${p.step} is not in evidence record ${record.id}: only the capture run writes a recording`);
     return { operation: p.operation, step: p.step, response: p.response, source: seal(p.source) };
   });
 }
