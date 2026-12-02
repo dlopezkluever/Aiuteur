@@ -4,7 +4,7 @@ import { g7Provenance, passed } from "@aiuteur/guards";
 import type { History } from "@aiuteur/history";
 import { LeaseLost, type Jobs } from "@aiuteur/jobs";
 import { gate, priceEntries, type AccountRoute, type Catalogue, type CredentialHandle, type PriceEntry, type ProviderTransport, type ReportedCost } from "@aiuteur/providers";
-import { derivedQuantities, runCounted, settleActual, upperBound, upperBoundMicros, type PricePolicy, type RunQuantities } from "@aiuteur/spend";
+import { admissionLookback, admit, derivedQuantities, estimate, runCounted, settleActual, TRIVIAL_SPEND_MICROS, upperBound, upperBoundMicros, type Caps, type PricePolicy, type RunQuantities } from "@aiuteur/spend";
 import type { Clock, GenerationRow, Ids, JobRow, Leased, ReadTx, Scope, Store, WriteTx } from "@aiuteur/store";
 
 /** What an operation supplies to settle its output (FC6: `validate` and `attach`); `generation` runs them inside the settling transaction. */
@@ -43,6 +43,8 @@ export interface DispatchOptions {
   readonly ids: Ids;
   /** The staleness policy the creating estimate used (BUSINESS §4.3): a run's conservative exposure widens by the same rule. */
   readonly pricePolicy: PricePolicy;
+  /** The creator caps and hidden ceiling the creating `spend.admit` used: the automatic repair run is admitted against them too. */
+  readonly caps: (scope: Scope) => Caps;
 }
 
 type Failure = { failureClass: FailureClass; billed: Billed; reason: string; operationRef: string | null };
@@ -184,20 +186,38 @@ export function createDispatch(options: DispatchOptions) {
 
     // The one bounded repair: only for a G1 to G3 refusal, only while the base the draft read is still current. A result that
     // belongs on the HELD path never costs another call. Run 1 settles; run 2 is a new Job of the same Generation.
+    // The creator's approval covers one billable run (JOB-LIFECYCLE §5.3; BUSINESS §3, §6.3), so the repair is a further run that
+    // may start automatically only when its own upper bound is trivial and `spend.admit` admits it, under the Account's write
+    // lock, in the transaction that enqueues it. Otherwise there is no repair: the draft is REJECTED as it stands.
+    let unrepaired: string | null = null;
     if (job.run === 1 && checked.verdict.pass === false) {
       const stale = operation.base(inputs, await store.read(scope, (rtx) => operation.current(rtx, scope, generation.projectId, inputs))).pass !== true;
-      if (!stale) {
-        const repairJob = jobs.newJob({ jobId: ids.ordered() as JobId, generationId, projectId: generation.projectId, run: 2, provider: job.provider ?? effective.offeringId });
+      if (!stale && offering) {
+        const repair = repairRequest(stored, offering.profile, text, checked.verdict, generation.fitReport as FitReport);
+        // The canonical estimate of the request the repair would send (the same rule, prices and stale-price widening as admission).
+        const repairEstimate = estimate({ request: repair.request, digest: requestDigest(repair.request), rule: rule as never, entries: prices, today: iso().slice(0, 10), policy: options.pricePolicy });
+        const repairUpper = upperBound(repairEstimate);
+        const repairJob = jobs.newJob({ jobId: ids.ordered() as JobId, generationId, projectId: generation.projectId, run: 2, provider: job.provider ?? effective.offeringId, ...(repairUpper === null ? {} : { admittedMicros: repairUpper }) });
         const why = `repair:${checked.verdict.guard}:${checked.verdict.reason}`;
-        await store.write(scope, async (wtx) => {
+        const counted1 = countedNow("yes", text, reported);
+        unrepaired = await store.write(scope, async (wtx) => {
+          if (repairUpper === null) return "price-unknown";
+          if (repairUpper >= TRIVIAL_SPEND_MICROS) return "not-trivial";
+          // This Generation counts run 1 as settled and nothing else yet; the repair's own upper bound is the action tested.
+          const facts = (await wtx.spendFacts(admissionLookback(clock.now()))).map((f) => (f.generationId === generationId ? { ...f, countedMicros: counted1, pendingMicros: 0 } : f));
+          const admission = admit({ estimate: repairEstimate, facts, now: clock.now(), caps: options.caps(scope), timeZone: (await wtx.settings()).timeZone ?? null });
+          if (admission.result === "refused") return admission.reason === "creator-cap" ? `creator-cap:${admission.cap}` : admission.reason;
           await call(wtx, operationRef, text, checked.verdict, reported);
           await jobs.settle(wtx, lease, "submitting", "succeeded", { operationRef, failureClass: null, billed: "yes", reason: why }, async () => {
-            await wtx.insertRun({ generationId, jobId: lease.jobId, projectId: generation.projectId, run: 1, state: "succeeded", operationRef, failureClass: null, billed: "yes", reason: why, countedMicros: countedNow("yes", text, reported), createdAt: iso() });
+            await wtx.insertRun({ generationId, jobId: lease.jobId, projectId: generation.projectId, run: 1, state: "succeeded", operationRef, failureClass: null, billed: "yes", reason: why, countedMicros: counted1, createdAt: iso() });
           });
           await jobs.enqueue(wtx, repairJob);
+          return null;
         });
-        const [repairLease] = await jobs.claim(1, repairJob.jobId);
-        return repairLease ? dispatch(scope, repairLease, operation) : { result: "in-progress", generationId };
+        if (unrepaired === null) {
+          const [repairLease] = await jobs.claim(1, repairJob.jobId);
+          return repairLease ? dispatch(scope, repairLease, operation) : { result: "in-progress", generationId };
+        }
       }
     }
 
@@ -212,7 +232,9 @@ export function createDispatch(options: DispatchOptions) {
       // REJECTED: the raw output of every call stays on the call log; no Option exists (AI-map §5).
       const rejected = async (v: Verdict) => {
         await call(wtx, operationRef, text, v, reported);
-        await settleFailed(wtx, lease, generation, job, "submitting", { failureClass: "unknown", billed: "yes", reason: v.pass === true ? "rejected" : `rejected:${v.guard}:${v.reason}`, operationRef }, cost, countedNow("yes", text, reported));
+        const reason = v.pass === true ? "rejected" : `rejected:${v.guard}:${v.reason}`;
+        // A repair that was not admitted says so on the run history; the Generation's reason is the refusal.
+        await settleFailed(wtx, lease, generation, job, "submitting", { failureClass: "unknown", billed: "yes", reason: unrepaired === null ? reason : `${reason};repair-not-admitted:${unrepaired}`, operationRef }, cost, countedNow("yes", text, reported), reason);
       };
       // A G1 to G3 refusal is REJECTED whatever the base did: there is no "use anyway" for altered dialogue (AI-map §5), so
       // such output is never an Option. Its raw text stays on the call log.

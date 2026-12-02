@@ -10,6 +10,9 @@ ALTER TABLE accounts.generation ADD COLUMN input_fingerprint text;
 ALTER TABLE accounts.generation_call ADD COLUMN rendered_request jsonb;
 -- What each run counts toward committed spend (BUSINESS §5.3, §6.3), written with the run. Nullable: the previous image does not write it.
 ALTER TABLE accounts.generation_run ADD COLUMN counted_micros integer;
+-- The upper bound spend.admit admitted for a run the creating approval does not cover (the automatic repair, BUSINESS §3,
+-- JOB-LIFECYCLE §5.3), counted toward committed spend while that run is in flight. Nullable: run 1 and the previous image have none.
+ALTER TABLE accounts.job ADD COLUMN admitted_micros integer;
 
 -- "Is an identical request in progress?" and "what has this Account committed this period?" both run in the creating
 -- transaction (BUSINESS §6.3), so each reads one Account's rows by the key it needs.

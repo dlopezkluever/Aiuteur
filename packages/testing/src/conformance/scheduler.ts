@@ -54,7 +54,7 @@ export function describeSchedulerConformance(name: string, factory: SchedulerSub
         await s.scheduler.enqueue(tx, { jobId, projectId, generationId, run: 1, class: jobProvider === null ? "local" : "provider", provider: jobProvider, state: jobState,
           dueAt: terminal ? null : new Date(now + (options.dueInMs ?? 0)).toISOString(),
           deadlineAt: (options.deadlineMs ?? null) === null ? null : new Date(now + options.deadlineMs!).toISOString(), leaseToken: null, leaseExpiresAt: null,
-          operationRef: null, failureClass: null, billed: null, reason: null, createdAt: at, updatedAt: at });
+          operationRef: null, failureClass: null, billed: null, reason: null, admittedMicros: null, createdAt: at, updatedAt: at });
       });
       return jobId;
     }

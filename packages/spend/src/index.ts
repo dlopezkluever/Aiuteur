@@ -88,7 +88,7 @@ export interface RunQuantities { readonly reported: readonly Quantity[] | null; 
  * is priced by its own reported quantities, else its own derived ones, and the costs add (each run once). The form is
  * `reported` when every run was reported, `computed` otherwise. A run whose quantity cannot be known makes the whole actual
  * `unknown` (billed yes), which the cap check counts at the Generation's estimate. Runs billed `no` or `maybe` are not in `runs`:
- * `no` costs nothing and `maybe` is counted by `SpendFact.maybeRuns`, never twice. With no billed run the actual is `unknown`
+ * `no` costs nothing and `maybe` is counted by its run's own counted amount (`runCounted`), never twice. With no billed run the actual is `unknown`
  * with what is known about billing.
  */
 export function settleActual(runs: readonly RunQuantities[], entries: readonly PriceEntry[], billed: Billed): ActualCost {
@@ -109,6 +109,13 @@ export function settleActual(runs: readonly RunQuantities[], entries: readonly P
 }
 type Quantity = { readonly unit: BilledQuantity["unit"]; readonly amount: number };
 
+/**
+ * The trivial spend threshold (BUSINESS §3; JOB-LIFECYCLE §5.3): a further run of a Generation, beyond the one the creator
+ * approved, may start automatically only when its own estimate is below it. $0.05, creator-ratified; BUSINESS §9 lists it as
+ * configuration, and it moves there when a second consumer or a tuning need appears.
+ */
+export const TRIVIAL_SPEND_MICROS = 50_000;
+
 /** Creator caps and the hidden operator ceiling, in micro-units per account calendar period. Configuration with no default (BUSINESS §9); null means no limit. */
 export interface Caps {
   readonly creator: { readonly dailyMicros: number | null; readonly monthlyMicros: number | null; readonly perActionMicros: number | null };
@@ -118,20 +125,23 @@ export interface Caps {
 
 /** What the committed-spend rule reads of one Generation. */
 export interface SpendFact { readonly createdAt: string; readonly estimate: unknown; readonly actual: unknown | null;
-  /** The sum of its runs' counted amounts (`generation_run.counted_micros`); null when any run predates the column. */
+  /** The sum of its runs' counted amounts (`generation_run.counted_micros`); null when it has no run yet or any run predates the column. */
   readonly countedMicros: number | null;
+  /** The upper bounds admitted for its later runs that have not settled yet (the repair, `job.admitted_micros`); null when such a run has none recorded. */
+  readonly pendingMicros: number | null;
 }
 
 export const upperBound = (estimate: Estimate): number | null => (estimate.form === "point" ? estimate.amountMicros : estimate.form === "range" ? estimate.maxMicros : null);
 
 /**
- * What one Generation counts toward committed spend (BUSINESS §5.3, §6.3): its approved estimate while unsettled; once settled,
- * the sum of what each of its runs counts (`runCounted`, written with the run), so every run is represented exactly once.
- * Runs written before per-run counts existed fall back to the Generation's actual, or its estimate when that is unavailable.
+ * What one Generation counts toward committed spend (BUSINESS §5.3, §6.3): its approved estimate while its first run is
+ * unsettled; then the sum of what each settled run counts (`runCounted`, written with the run) plus the upper bound admitted for
+ * a later run still in flight (the repair), so every run is represented exactly once. Runs written before per-run counts existed
+ * fall back to the Generation's actual, or its estimate when that is unavailable.
  */
 function committed(fact: SpendFact): number {
   const upper = upperBound(estimateSchema.parse(fact.estimate)) ?? 0;
-  if (fact.actual === null) return upper;
+  if (fact.actual === null) return fact.countedMicros === null ? upper : fact.countedMicros + (fact.pendingMicros ?? upper);
   if (fact.countedMicros !== null) return fact.countedMicros;
   const actual = actualCostSchema.parse(fact.actual);
   return actual.form === "unknown" ? (actual.billed === "no" ? 0 : upper) : actual.amountMicros;

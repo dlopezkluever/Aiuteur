@@ -102,8 +102,10 @@ export interface SpendFact {
   readonly createdAt: string;
   readonly estimate: unknown;
   readonly actual: unknown | null;
-  /** Runs of this Generation that may have been billed (`maybe`): each counts its estimate until reconciled (BUSINESS §5.3). */
+  /** The sum of its runs' counted amounts; null when it has no run yet or any run predates the column (BUSINESS §5.3). */
   readonly countedMicros: number | null;
+  /** The upper bounds admitted for its later Jobs that have no run yet (the repair); null when such a Job has none recorded. */
+  readonly pendingMicros: number | null;
 }
 /** The one mutable state machine (JOB-LIFECYCLE §2–§3). Times are ISO instants from the injected Clock. */
 export interface JobRow {
@@ -124,6 +126,8 @@ export interface JobRow {
   readonly failureClass: FailureClass | null;
   readonly billed: Billed | null;
   readonly reason: string | null;
+  /** The upper bound `spend.admit` admitted for this run when it is not covered by the creating approval (the automatic repair); null otherwise. */
+  readonly admittedMicros: number | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }

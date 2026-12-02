@@ -147,6 +147,7 @@ export interface accounts_job {
   "reason": string | null;
   "created_at": Date;
   "updated_at": Date;
+  "admitted_micros": number | null;
 }
 
 export interface accounts_lock {

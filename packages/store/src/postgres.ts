@@ -30,7 +30,7 @@ export const jobRow = (row: accounts_job): JobRow => ({
   jobId: row.job_id as JobId, projectId: projectIdSchema.parse(row.project_id), generationId: generationIdSchema.parse(row.generation_id), run: row.run,
   class: z.enum(JOB_CLASSES).parse(row.class), provider: row.provider, state: z.enum(JOB_STATES).parse(row.state), dueAt: iso(row.due_at), deadlineAt: iso(row.deadline_at),
   leaseToken: row.lease_token, leaseExpiresAt: iso(row.lease_expires_at), operationRef: row.operation_ref,
-  failureClass: nullable(z.enum(FAILURE_CLASSES))(row.failure_class), billed: nullable(z.enum(BILLED))(row.billed), reason: row.reason,
+  failureClass: nullable(z.enum(FAILURE_CLASSES))(row.failure_class), billed: nullable(z.enum(BILLED))(row.billed), reason: row.reason, admittedMicros: row.admitted_micros,
   createdAt: row.created_at.toISOString(), updatedAt: row.updated_at.toISOString(),
 });
 const decisionRow = (row: accounts_decision): DecisionRow => ({
@@ -93,9 +93,13 @@ function readTx(client: PoolClient): ReadTx {
       return rows[0] ? decisionRow(rows[0]) : null;
     },
     async spendFacts(since: string) {
-      const { rows } = await client.query<{ generation_id: string; created_at: Date; estimate: unknown; actual: unknown; counted: string | null }>(
-        "SELECT g.generation_id, g.created_at, g.estimate, s.actual, (SELECT CASE WHEN count(*) = 0 OR bool_or(r.counted_micros IS NULL) THEN NULL ELSE sum(r.counted_micros) END FROM accounts.generation_run r WHERE r.generation_id = g.generation_id) AS counted FROM accounts.generation g LEFT JOIN accounts.generation_settlement s ON s.generation_id = g.generation_id WHERE g.created_at >= $1 ORDER BY g.created_at, g.generation_id", [since]);
-      return rows.map((row) => ({ generationId: generationIdSchema.parse(row.generation_id), createdAt: row.created_at.toISOString(), estimate: row.estimate, actual: row.actual ?? null, countedMicros: row.counted === null ? null : Number(row.counted) }));
+      const { rows } = await client.query<{ generation_id: string; created_at: Date; estimate: unknown; actual: unknown; counted: string | null; pending: string | null }>(
+        `SELECT g.generation_id, g.created_at, g.estimate, s.actual,
+           (SELECT CASE WHEN count(*) = 0 OR bool_or(r.counted_micros IS NULL) THEN NULL ELSE sum(r.counted_micros) END FROM accounts.generation_run r WHERE r.generation_id = g.generation_id) AS counted,
+           (SELECT CASE WHEN bool_or(j.admitted_micros IS NULL) THEN NULL ELSE coalesce(sum(j.admitted_micros), 0) END FROM accounts.job j
+              WHERE j.generation_id = g.generation_id AND j.run > 1 AND NOT EXISTS (SELECT 1 FROM accounts.generation_run r WHERE r.job_id = j.job_id)) AS pending
+         FROM accounts.generation g LEFT JOIN accounts.generation_settlement s ON s.generation_id = g.generation_id WHERE g.created_at >= $1 ORDER BY g.created_at, g.generation_id`, [since]);
+      return rows.map((row) => ({ generationId: generationIdSchema.parse(row.generation_id), createdAt: row.created_at.toISOString(), estimate: row.estimate, actual: row.actual ?? null, countedMicros: row.counted === null ? null : Number(row.counted), pendingMicros: row.pending === null ? null : Number(row.pending) }));
     },
     async inProgress(inputFingerprint: string) {
       const { rows } = await client.query<{ generation_id: string }>(
@@ -225,9 +229,9 @@ export async function createPostgresStore(connectionString: string): Promise<Sto
     },
     async insertJob(row: JobRow) {
       await client.query(
-        `INSERT INTO accounts.job (job_id, account_id, project_id, generation_id, run, class, provider, state, due_at, deadline_at, lease_token, lease_expires_at, operation_ref, failure_class, billed, reason, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
-        [row.jobId, scope.accountId, row.projectId, row.generationId, row.run, row.class, row.provider, row.state, row.dueAt, row.deadlineAt, row.leaseToken, row.leaseExpiresAt, row.operationRef, row.failureClass, row.billed, row.reason, row.createdAt, row.updatedAt]);
+        `INSERT INTO accounts.job (job_id, account_id, project_id, generation_id, run, class, provider, state, due_at, deadline_at, lease_token, lease_expires_at, operation_ref, failure_class, billed, reason, admitted_micros, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
+        [row.jobId, scope.accountId, row.projectId, row.generationId, row.run, row.class, row.provider, row.state, row.dueAt, row.deadlineAt, row.leaseToken, row.leaseExpiresAt, row.operationRef, row.failureClass, row.billed, row.reason, row.admittedMicros, row.createdAt, row.updatedAt]);
     },
     async updateJob(id, expected, change) {
       const entries = Object.entries(change) as [keyof typeof JOB_COLUMNS, unknown][];

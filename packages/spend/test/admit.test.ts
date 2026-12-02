@@ -6,7 +6,7 @@ import { FAKE_TEXT_PROFILE, syntheticCatalogue } from "@aiuteur/testing";
 // spend.admit over explicit values (BUSINESS §6.3). No production default exists; every figure here is a test value.
 const point = (amountMicros: number) => ({ form: "point" as const, currency: "USD" as const, amountMicros, basis: { requestDigest: "sha256:x", quantities: [], entries: [] } });
 const caps = (creator: Partial<Caps["creator"]>): Caps => ({ creator: { dailyMicros: null, monthlyMicros: null, perActionMicros: null, ...creator }, ceiling: { dailyMicros: null, monthlyMicros: null } });
-const computed = (createdAt: string, amountMicros: number, maybeRuns = 0): SpendFact => ({ createdAt, estimate: point(100), actual: { form: "computed", currency: "USD", amountMicros, quantities: [] }, countedMicros: amountMicros + maybeRuns * 100 });
+const computed = (createdAt: string, amountMicros: number, maybeRuns = 0): SpendFact => ({ createdAt, estimate: point(100), actual: { form: "computed", currency: "USD", amountMicros, quantities: [] }, countedMicros: amountMicros + maybeRuns * 100, pendingMicros: null });
 const at = (iso: string) => Date.parse(iso);
 
 describe("actual cost: reported, computed, unknown (BUSINESS §4.4)", () => {
@@ -49,7 +49,7 @@ describe("what each run counts (BUSINESS §5.3)", () => {
   });
   it("a generation without per-run counts (written by the previous image) falls back to its actual, else its estimate", () => {
     const now = at("2026-06-10T13:00:00Z");
-    const legacy = (actual: unknown): SpendFact => ({ createdAt: "2026-06-10T12:00:00Z", estimate: point(500), actual, countedMicros: null });
+    const legacy = (actual: unknown): SpendFact => ({ createdAt: "2026-06-10T12:00:00Z", estimate: point(500), actual, countedMicros: null, pendingMicros: null });
     expect(admit({ estimate: point(100), facts: [legacy({ form: "unknown", billed: "yes" })], now, caps: caps({ dailyMicros: 599 }), timeZone: "UTC" })).toMatchObject({ result: "refused" });
     expect(admit({ estimate: point(100), facts: [legacy({ form: "unknown", billed: "yes" })], now, caps: caps({ dailyMicros: 600 }), timeZone: "UTC" })).toEqual({ result: "admitted" });
   });
@@ -66,8 +66,18 @@ describe("committed spend", () => {
     const now = at("2026-06-10T13:00:00Z");
     const maybe = [computed("2026-06-10T12:00:00Z", 900, 1)];
     expect(admit({ estimate: point(100), facts: maybe, now, caps: caps({ dailyMicros: 1_099 }), timeZone: "UTC" })).toMatchObject({ result: "refused" });
-    const unbilled: SpendFact[] = [{ createdAt: "2026-06-10T12:00:00Z", estimate: point(500), actual: { form: "unknown", billed: "no" }, countedMicros: 0 }];
+    const unbilled: SpendFact[] = [{ createdAt: "2026-06-10T12:00:00Z", estimate: point(500), actual: { form: "unknown", billed: "no" }, countedMicros: 0, pendingMicros: null }];
     expect(admit({ estimate: point(100), facts: unbilled, now, caps: caps({ dailyMicros: 100 }), timeZone: "UTC" })).toEqual({ result: "admitted" });
+  });
+  it("an unsettled Generation whose repair is in flight counts run 1's count plus the repair's admitted bound, not its creating estimate", () => {
+    const now = at("2026-06-10T13:00:00Z");
+    // Estimate 500; run 1 settled counting 300; the repair was admitted at 700 and has not settled: 1,000 is committed.
+    const inFlight: SpendFact[] = [{ createdAt: "2026-06-10T12:00:00Z", estimate: point(500), actual: null, countedMicros: 300, pendingMicros: 700 }];
+    expect(admit({ estimate: point(100), facts: inFlight, now, caps: caps({ dailyMicros: 1_099 }), timeZone: "UTC" })).toMatchObject({ result: "refused", remainingMicros: 99 });
+    expect(admit({ estimate: point(100), facts: inFlight, now, caps: caps({ dailyMicros: 1_100 }), timeZone: "UTC" })).toEqual({ result: "admitted" });
+    // A later run with no admitted bound recorded counts the Generation's estimate in its place (conservative).
+    const unrecorded: SpendFact[] = [{ ...inFlight[0]!, pendingMicros: null }];
+    expect(admit({ estimate: point(100), facts: unrecorded, now, caps: caps({ dailyMicros: 899 }), timeZone: "UTC" })).toMatchObject({ result: "refused", remainingMicros: 99 });
   });
 });
 

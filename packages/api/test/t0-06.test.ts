@@ -16,7 +16,7 @@ import { createDispatch } from "@aiuteur/generation";
 import { createJobs } from "@aiuteur/jobs";
 import { createApi } from "@aiuteur/api";
 import { Pool } from "pg";
-import type { Caps, PricePolicy } from "@aiuteur/spend";
+import { TRIVIAL_SPEND_MICROS, type Caps, type PricePolicy } from "@aiuteur/spend";
 import { priceEntries, type SubmitResult } from "@aiuteur/providers";
 import { freshDatabase, snapshot, testExecution, NO_CAPS } from "./database.ts";
 
@@ -131,8 +131,8 @@ const moveOn = (account: () => string) => async () => {
     SELECT object_id, 2, account_id, project_id, 1, cause, actor_kind, action_group, generation_id, schema_version, jsonb_set(body, '{text}', '"Changed while working."'), 'changed', '{"content":"changed"}', created_at FROM accounts.revision WHERE account_id = $1 AND sequence = 1`, [account()]);
 };
 
-// Authored adversarial proposals (source kind "synthetic"). They are NOT the staging recordings VERIFICATION §3.5 calls recorded
-// proposals: no real adapter exists before T0-11. See the evidence stop-line in change-records/T0-06.md.
+// Authored adversarial proposals (source kind "synthetic"): deterministic cases, not §3.5 recordings. The dev-live recordings
+// (EV-103-dev-live-20261202T2113) are checked in packages/guards/test/recorded.test.ts and apps/web/test/dev-live.test.ts.
 describe("guards over authored adversarial proposals", () => {
   it("altered dialogue, and dialogue in another quotation style, are REJECTED after one repair; both raw outputs and verdicts stay on the call log; no Option; no use-anyway route", async () => {
     for (const bad of [ALTERED, RESTYLED]) {
@@ -479,6 +479,91 @@ describe("a Generation's actual cost covers every run once (BUSINESS §4.4, §5.
     const facts = await store.read(await scopeOf(c.cookie), (tx) => tx.spendFacts(new Date(0).toISOString()));
     // Run 1 counts its reported cost once; the maybe-billed repair counts ITS OWN request's upper bound (larger than the original estimate's input), not the Generation's estimate.
     expect(facts[0]).toMatchObject({ countedMicros: micros(generation.calls[0]!.reportedCost!) + upperOfRequest(generation.calls[1]!.renderedRequest!), actual: { amountMicros: micros(generation.calls[0]!.reportedCost!) } });
+  });
+
+  // B1 (independent verification of 68aa824): the creator approved one billable run (JOB-LIFECYCLE §5.3; BUSINESS §6.3), so
+  // the automatic repair is a further run that `spend.admit` must admit before it is enqueued, against its own request.
+  it("the repair is admitted against the caps before it is enqueued: exactly at the boundary it runs, one micro below it there is no repair and the draft is REJECTED", async () => {
+    // Learn run 1's reported cost and the repair request's own upper bound from an unlimited Account with the same inputs.
+    const free = await world([synthetic(1, ALTERED), synthetic(2, FIXED)]);
+    const learned = generationOf((await draft(free, await pasted(free, SOURCE))).body);
+    const run1 = micros(learned.calls[0]!.reportedCost!);
+    const repairUpper = upperOfRequest(learned.calls[1]!.renderedRequest!);
+    const originalUpper = await upperOf(free, await pasted(free, SOURCE));
+    expect(repairUpper).toBeGreaterThan(originalUpper);
+
+    const zoned = async (w: World) => {
+      const c = await pasted(w, SOURCE);
+      await store.write(await scopeOf(c.cookie), (tx) => tx.putSettings({ treatmentOptionCount: 3, timeZone: "America/Chicago" }));
+      return c;
+    };
+    // One micro short: creation is admitted (the draft fits), the repair is not. One wire request, no repair call, REJECTED.
+    const short = await world([synthetic(1, ALTERED)], { caps: { ...NO_CAPS, creator: { dailyMicros: run1 + repairUpper - 1, monthlyMicros: null, perActionMicros: null } } });
+    const s = await zoned(short);
+    const refused = generationOf((await draft(short, s)).body);
+    expect(wire(short)).toHaveLength(1);
+    expect(refused.calls.map((call) => call.role)).toEqual(["draft"]);
+    expect(refused.outcome).toMatchObject({ outcome: "failed", reason: "rejected:G3:dialogue-not-verbatim", outputs: [] });
+    expect(refused.runs.map((run) => [run.run, run.state, run.reason])).toEqual([[1, "failed", "rejected:G3:dialogue-not-verbatim;repair-not-admitted:creator-cap:daily"]]);
+    const facts = await store.read(await scopeOf(s.cookie), (tx) => tx.spendFacts(new Date(0).toISOString()));
+    expect(facts).toEqual([expect.objectContaining({ countedMicros: run1 })]);
+
+    // Exactly at the boundary the repair runs; while it is in flight, committed spend is run 1's count plus the repair's admitted bound.
+    let inFlight: unknown = null;
+    let account = "";
+    const exact = await world([synthetic(1, ALTERED), synthetic(2, FIXED)], {
+      caps: { ...NO_CAPS, creator: { dailyMicros: run1 + repairUpper, monthlyMicros: null, perActionMicros: null } },
+      beforeSubmit: async (input) => {
+        if (!input.request.request.textParts.some((part) => part.layerKey === "repair")) return;
+        inFlight = (await store.read(await scopeOf(account), (tx) => tx.spendFacts(new Date(0).toISOString())))[0];
+      },
+    });
+    const e = await zoned(exact);
+    account = e.cookie;
+    const repaired = generationOf((await draft(exact, e)).body);
+    expect(repaired.calls.map((call) => call.role)).toEqual(["draft", "repair"]);
+    expect(repaired.outcome).toMatchObject({ outcome: "succeeded" });
+    expect(inFlight).toMatchObject({ actual: null, countedMicros: run1, pendingMicros: repairUpper });
+  });
+
+  it("a repair whose own estimate is not trivial never starts automatically, even with no cap configured", async () => {
+    // A long refused answer makes the repair request (which carries it) cost more than the trivial threshold.
+    const long = `${ALTERED}\n\n${"The ferry crosses again and again under a low grey sky. ".repeat(160)}`;
+    const w = await world([synthetic(1, long)]);
+    const generation = generationOf((await draft(w, await pasted(w, SOURCE))).body);
+    const wouldSend = upperOfRequest({ ...generation.renderedRequest, textParts: [...generation.renderedRequest.textParts, { layerKey: "repair", text: long, layerDigest: "x" }] });
+    expect(wouldSend).toBeGreaterThanOrEqual(TRIVIAL_SPEND_MICROS); // a lower bound on the repair request: it carries at least the refused answer
+    expect(wire(w)).toHaveLength(1);
+    expect(generation.runs.map((run) => run.reason)).toEqual(["rejected:G3:dialogue-not-verbatim;repair-not-admitted:not-trivial"]);
+  });
+
+  it("while a repair is in flight, a concurrent creation sees run 1's count plus the repair's admitted bound, not the creating estimate", async () => {
+    const free = await world([synthetic(1, ALTERED), synthetic(2, FIXED)]);
+    const learned = generationOf((await draft(free, await pasted(free, SOURCE))).body);
+    const run1 = micros(learned.calls[0]!.reportedCost!);
+    const repairUpper = upperOfRequest(learned.calls[1]!.renderedRequest!);
+    const next = await upperOf(free, await pasted(free));
+    let other: { source: string; cookie: string } | null = null;
+    const answers: unknown[] = [];
+    const caps = { ...NO_CAPS, creator: { dailyMicros: run1 + repairUpper + next - 1, monthlyMicros: null, perActionMicros: null } };
+    const w: World = await world([synthetic(1, ALTERED), synthetic(2, FIXED)], {
+      caps,
+      beforeSubmit: async (input) => {
+        if (!input.request.request.textParts.some((part) => part.layerKey === "repair") || other === null) return;
+        // Another Draft Treatment from the same Account while the repair is in flight: one micro over the cap, so it is refused.
+        answers.push((await draft(w, other)).body);
+      },
+    });
+    const c = await pasted(w, SOURCE);
+    await store.write(await scopeOf(c.cookie), (tx) => tx.putSettings({ treatmentOptionCount: 3, timeZone: "America/Chicago" }));
+    // A second project of the same Account, with the text whose upper bound is `next`.
+    const project = projectSchema.parse(await (await w.call("POST", `${c.studio}/projects`, c.cookie)).json());
+    const base = `${c.studio}/projects/${project.projectId}`;
+    const paste = commitOutcomeSchema.parse(await (await w.call("POST", `${base}/source-material`, c.cookie, { text: "Mara runs the night ferry between two islands that no longer speak to each other.\n" })).json());
+    if (paste.result !== "Applied") throw new Error("not applied");
+    other = { source: `${base}/source-material/${paste.revision.objectId}`, cookie: c.cookie };
+    expect(generationOf((await draft(w, c)).body).calls.map((call) => call.role)).toEqual(["draft", "repair"]);
+    expect(answers).toEqual([{ result: "cap-reached", cap: "daily", remainingMicros: next - 1 }]);
   });
 });
 

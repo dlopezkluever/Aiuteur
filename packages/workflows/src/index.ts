@@ -54,7 +54,7 @@ export function createWorkflows(options: { store: Store; history: History; clock
   const { store, history, clock, ids, catalogue, pricePolicy, execution, media } = options;
   const jobs = createJobs({ scheduler: execution.scheduler, clock });
   const record = createRecord({ history, jobs, clock, ids, pricePolicy });
-  const dispatch = createDispatch({ store, history, jobs, catalogue, transportFor: execution.transportFor, credential: execution.credential, environment: execution.environment, route: execution.route, clock, ids, pricePolicy });
+  const dispatch = createDispatch({ store, history, jobs, catalogue, transportFor: execution.transportFor, credential: execution.credential, environment: execution.environment, route: execution.route, clock, ids, pricePolicy, caps: execution.caps });
   /** The Offerings this Account may be served by in this environment (DL7.4): selection never picks one dispatch would refuse. */
   const visible = (scope: Scope) => catalogueFor(catalogue, execution.environment, execution.route(scope));
   // Each command is one creator action, so it gets one action group (MODULE §5.1; LINEAGE §1).
