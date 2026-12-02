@@ -38,7 +38,7 @@ const REPAIR_REASONS: Readonly<Record<string, string>> = Object.freeze({
 /** The one bounded repair call's wording (AI-RESPONSIBILITY-MAP §5): versioned data, like every scaffold. It names the refusing guard and reason, says what that means, and carries the refused response. */
 export const REPAIR_SCAFFOLD = Object.freeze({
   version: 1,
-  evidence: "UNVERIFIED: no VC14 eval record exists for this wording; see the evidence stop-line in change-records/T0-06.md. AI-RESPONSIBILITY-MAP §5, GENERATION-PACKAGE §11",
+  evidence: "VC14 EV-103-dev-live-20261202T2113 (change-records/T0-06/): dev-live, live-text-1, k=5, 30 samples; repair 17/30, repaired output cleared every guard 12/17, HELD 0/30, guard-violating output committed 0/20. AI-RESPONSIBILITY-MAP §5, GENERATION-PACKAGE §11",
   text: (failure: { readonly guard: string; readonly reason: string }, previous: string) => {
     const meaning = REPAIR_REASONS[`${failure.guard}:${failure.reason}`];
     return `Your previous response was refused by check ${failure.guard} (${failure.reason}). ${meaning === undefined ? "" : `${meaning} `}` +

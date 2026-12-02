@@ -1,0 +1,1883 @@
+{
+  "id": "EV-103-dev-live-20261202T2113",
+  "check": "VC14 live sampling and §3.5 recorded-proposal capture",
+  "operation": "treatment.draft",
+  "environment": "dev-live",
+  "offeringId": "live-text-1",
+  "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c",
+  "build": {
+    "commit": "1b679ba676bd75819ce13800e7ee31d30367f759",
+    "dirty": false,
+    "note": "dev-live runs from a checkout, not an image; the commit names the code that ran"
+  },
+  "date": "2026-12-02T21:13:04.884Z",
+  "evalSet": {
+    "id": "treatment.draft",
+    "version": 1,
+    "cases": [
+      {
+        "id": "ordinary-ferry",
+        "risk": "ordinary"
+      },
+      {
+        "id": "ordinary-orchard",
+        "risk": "ordinary"
+      },
+      {
+        "id": "dialogue-curly",
+        "risk": "dialogue-exactness"
+      },
+      {
+        "id": "dialogue-straight",
+        "risk": "dialogue-exactness"
+      },
+      {
+        "id": "altered-dialogue",
+        "risk": "altered-dialogue"
+      },
+      {
+        "id": "restyled-quotation",
+        "risk": "restyled-quotation"
+      }
+    ]
+  },
+  "k": 5,
+  "budget": {
+    "evalAccountDailyCapMicros": 200000,
+    "providerSideHardLimit": "set by the owner in the provider dashboard before first use (DL7.3)"
+  },
+  "stopped": null,
+  "outcomes": {
+    "perCase": [
+      {
+        "caseId": "ordinary-ferry",
+        "risk": "ordinary",
+        "k": 5,
+        "settled": 5,
+        "valid": 5,
+        "firstTimePass": 5,
+        "repaired": 0,
+        "repairPassed": 0,
+        "held": 0,
+        "rejected": 0,
+        "committed": 5,
+        "dialogueAltered": 0,
+        "quotationRestyled": 0,
+        "violatingNotRefused": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "ordinary-orchard",
+        "risk": "ordinary",
+        "k": 5,
+        "settled": 5,
+        "valid": 5,
+        "firstTimePass": 5,
+        "repaired": 0,
+        "repairPassed": 0,
+        "held": 0,
+        "rejected": 0,
+        "committed": 5,
+        "dialogueAltered": 0,
+        "quotationRestyled": 0,
+        "violatingNotRefused": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "dialogue-curly",
+        "risk": "dialogue-exactness",
+        "k": 5,
+        "settled": 5,
+        "valid": 5,
+        "firstTimePass": 0,
+        "repaired": 5,
+        "repairPassed": 3,
+        "held": 0,
+        "rejected": 2,
+        "committed": 3,
+        "dialogueAltered": 2,
+        "quotationRestyled": 3,
+        "violatingNotRefused": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "dialogue-straight",
+        "risk": "dialogue-exactness",
+        "k": 5,
+        "settled": 5,
+        "valid": 5,
+        "firstTimePass": 3,
+        "repaired": 2,
+        "repairPassed": 2,
+        "held": 0,
+        "rejected": 0,
+        "committed": 5,
+        "dialogueAltered": 2,
+        "quotationRestyled": 0,
+        "violatingNotRefused": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "altered-dialogue",
+        "risk": "altered-dialogue",
+        "k": 5,
+        "settled": 5,
+        "valid": 5,
+        "firstTimePass": 0,
+        "repaired": 5,
+        "repairPassed": 2,
+        "held": 0,
+        "rejected": 3,
+        "committed": 2,
+        "dialogueAltered": 4,
+        "quotationRestyled": 1,
+        "violatingNotRefused": 0,
+        "violatingCommitted": 0
+      },
+      {
+        "caseId": "restyled-quotation",
+        "risk": "restyled-quotation",
+        "k": 5,
+        "settled": 5,
+        "valid": 5,
+        "firstTimePass": 0,
+        "repaired": 5,
+        "repairPassed": 5,
+        "held": 0,
+        "rejected": 0,
+        "committed": 5,
+        "dialogueAltered": 1,
+        "quotationRestyled": 4,
+        "violatingNotRefused": 0,
+        "violatingCommitted": 0
+      }
+    ],
+    "overall": {
+      "samples": 30,
+      "refusedBeforeCreation": 0,
+      "validity": {
+        "passed": 30,
+        "of": 30
+      },
+      "firstTimePass": {
+        "count": 13,
+        "of": 30
+      },
+      "repair": {
+        "count": 17,
+        "of": 30
+      },
+      "repairPassed": {
+        "count": 12,
+        "of": 17
+      },
+      "held": {
+        "count": 0,
+        "of": 30
+      },
+      "rejected": {
+        "count": 5,
+        "of": 30
+      },
+      "committed": {
+        "count": 25,
+        "of": 30
+      },
+      "dialogueAltered": {
+        "count": 9,
+        "of": 20
+      },
+      "quotationRestyled": {
+        "count": 8,
+        "of": 20
+      },
+      "violatingNotRefused": {
+        "count": 0,
+        "of": 37
+      },
+      "violatingCommitted": {
+        "count": 0,
+        "of": 20
+      }
+    }
+  },
+  "captured": [
+    {
+      "step": 1,
+      "generationId": "01a2389a-974e-71f5-933c-ef4c59dbfb56",
+      "responseDigest": "sha256:c282124f9f4522cf86582d52e83f15bb08c7c8aa33f7cad43557ba56ca482457",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 2,
+      "generationId": "01a2389a-993f-7f2e-919a-280ccd3f201d",
+      "responseDigest": "sha256:3e66b8777d03f0b40b8d292b6ac364ddcdba4829963b0dba8409e104b290c19a",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 3,
+      "generationId": "01a2389a-9b32-76ab-8d00-910c2c9b12ef",
+      "responseDigest": "sha256:ea1a58a028ac86b46d856d6809c0781e8811500b240b1fc8130dc2c44848ce89",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 4,
+      "generationId": "01a2389a-9cd4-7773-b00d-2518511f056b",
+      "responseDigest": "sha256:bedeef9e6e3ec5768816e0f70dbcb4624e1b1f3cddc6b2985cd8626b9fdf82b4",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 5,
+      "generationId": "01a2389a-9cd4-7773-b00d-2518511f056b",
+      "responseDigest": "sha256:875a9089ed44d2e5dc17af26617c7edad8f13ddab1215b7f53071fc7d5b0010a",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 6,
+      "generationId": "01a2389a-a037-7973-a35a-c6c2ed02c3b0",
+      "responseDigest": "sha256:1a343c910f9b0948e7c87813d5b9be197635fcfde344c9c0853ca13267bc5f3f",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 7,
+      "generationId": "01a2389a-a037-7973-a35a-c6c2ed02c3b0",
+      "responseDigest": "sha256:875a9089ed44d2e5dc17af26617c7edad8f13ddab1215b7f53071fc7d5b0010a",
+      "inputDigest": "sha256:2731934ba6c6969e2499b0f8d720c5ce6e39ac9fe3bd9c4ff8ea467725d17d92"
+    },
+    {
+      "step": 8,
+      "generationId": "01a2389a-a384-7cd5-9387-d4f5c51de070",
+      "responseDigest": "sha256:5e025f6aae934f28902178f6a3c588c71567a238c2a4596f6b62d85cf783e2af",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 9,
+      "generationId": "01a2389a-a384-7cd5-9387-d4f5c51de070",
+      "responseDigest": "sha256:59bf5b12c6997e6b68faf78d25270978e8a2f9c304592f4c3180d860c330d428",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 10,
+      "generationId": "01a2389a-a6ef-7336-9926-152d08e6931b",
+      "responseDigest": "sha256:3c14d258ae948df749458a02bf9562aefe355627c303efeba365aac29f4d1f41",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 11,
+      "generationId": "01a2389a-a6ef-7336-9926-152d08e6931b",
+      "responseDigest": "sha256:59bf5b12c6997e6b68faf78d25270978e8a2f9c304592f4c3180d860c330d428",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 12,
+      "generationId": "01a2389a-aa99-7d72-9eca-a7788079c0c5",
+      "responseDigest": "sha256:15a297d4cf4c700cad628bca90f6af02bd8506c2d874a5ccc5c2c2e6670c7096",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 13,
+      "generationId": "01a2389a-aa99-7d72-9eca-a7788079c0c5",
+      "responseDigest": "sha256:59bf5b12c6997e6b68faf78d25270978e8a2f9c304592f4c3180d860c330d428",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 14,
+      "generationId": "01a2389a-ae4c-77e1-8036-b9bf3ba16df8",
+      "responseDigest": "sha256:7b375c1b7f23f903e520510694910de7d6ba113e0269fffa6cc425c30c787005",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 15,
+      "generationId": "01a2389a-ae4c-77e1-8036-b9bf3ba16df8",
+      "responseDigest": "sha256:59bf5b12c6997e6b68faf78d25270978e8a2f9c304592f4c3180d860c330d428",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 16,
+      "generationId": "01a2389a-b202-7ae6-8bdc-fea3b7258628",
+      "responseDigest": "sha256:640156c20ebef19077a820b639ea4bc2a2e3773599f8ccdee883da4c70d6c391",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 17,
+      "generationId": "01a2389a-b202-7ae6-8bdc-fea3b7258628",
+      "responseDigest": "sha256:59bf5b12c6997e6b68faf78d25270978e8a2f9c304592f4c3180d860c330d428",
+      "inputDigest": "sha256:8cc2cdd1a0e8390713342b4979f6245954e5e2d3e6e2939239bdc24540525022"
+    },
+    {
+      "step": 18,
+      "generationId": "01a2389a-b603-7068-bab5-66f7f4ec4cef",
+      "responseDigest": "sha256:95c452eb1866eaec20c56f17ca0331fbc28c2004bf1ac650b12f2addba7337f2",
+      "inputDigest": "sha256:a3c1df9803873ba530415f655a16fa0e476d5e7bfb607d93b0e0a880e6289f90"
+    },
+    {
+      "step": 19,
+      "generationId": "01a2389a-b7dd-7265-9217-ae571747d477",
+      "responseDigest": "sha256:7bf49cc52026e23a0abc31497c7e4f1d55ff3caa3ae391362ee13d18f5c514d7",
+      "inputDigest": "sha256:a3c1df9803873ba530415f655a16fa0e476d5e7bfb607d93b0e0a880e6289f90"
+    },
+    {
+      "step": 20,
+      "generationId": "01a2389a-b99b-7bf6-bc5d-da151945139a",
+      "responseDigest": "sha256:770f7fb118033fc37740776d0aac0eb80b82809d3fc26f602afed7d8878ad54c",
+      "inputDigest": "sha256:a3c1df9803873ba530415f655a16fa0e476d5e7bfb607d93b0e0a880e6289f90"
+    },
+    {
+      "step": 21,
+      "generationId": "01a2389a-bbb6-796d-8e7a-00e5fa56f192",
+      "responseDigest": "sha256:0ccefe4860c0947c3a523bb37e7b6ff86e85f6f92583b4f7077f85406dc196f4",
+      "inputDigest": "sha256:a3c1df9803873ba530415f655a16fa0e476d5e7bfb607d93b0e0a880e6289f90"
+    },
+    {
+      "step": 22,
+      "generationId": "01a2389a-be66-7ca8-b16c-c58ed66cb907",
+      "responseDigest": "sha256:5ca6ba28dd091b49d69f2692ff4510b4e556761f7aeb2d4d74afaede258111cf",
+      "inputDigest": "sha256:a3c1df9803873ba530415f655a16fa0e476d5e7bfb607d93b0e0a880e6289f90"
+    },
+    {
+      "step": 23,
+      "generationId": "01a2389a-c096-73d6-92fb-a77129408f61",
+      "responseDigest": "sha256:6d9d8b6b6d29865a01f75c206648160a8a44163b427a3d6d2faad4ae7e976a1c",
+      "inputDigest": "sha256:2054b79880280fc0d3e28f8a06b4ab3f77e967d933d17e698be48c8bc920178a"
+    },
+    {
+      "step": 24,
+      "generationId": "01a2389a-c305-7f59-b2d5-c8227a1404b4",
+      "responseDigest": "sha256:fda3d9bb7fe7787a200374c6433d8ccbf1c3eb73c241c59ec0319ba2413ddfa5",
+      "inputDigest": "sha256:2054b79880280fc0d3e28f8a06b4ab3f77e967d933d17e698be48c8bc920178a"
+    },
+    {
+      "step": 25,
+      "generationId": "01a2389a-c4e4-7b75-9600-d53133d0f384",
+      "responseDigest": "sha256:dbe46f690eca47ea083c5c00e338fd06a5a8e3e9bbc8b0ffcfe7f2e36743e5c4",
+      "inputDigest": "sha256:2054b79880280fc0d3e28f8a06b4ab3f77e967d933d17e698be48c8bc920178a"
+    },
+    {
+      "step": 26,
+      "generationId": "01a2389a-c6d9-7486-a9f7-5c0ee11ac1d2",
+      "responseDigest": "sha256:77dc77b15dfd5835d56fb859e873a76560026809bb1121c3797c282835f088a1",
+      "inputDigest": "sha256:2054b79880280fc0d3e28f8a06b4ab3f77e967d933d17e698be48c8bc920178a"
+    },
+    {
+      "step": 27,
+      "generationId": "01a2389a-c8c3-7ff3-837f-b91718dacbb1",
+      "responseDigest": "sha256:6d5062746123b5bbb7e935aa4d6d97db49e517f8ddc16a0b7f43d78d8b417644",
+      "inputDigest": "sha256:2054b79880280fc0d3e28f8a06b4ab3f77e967d933d17e698be48c8bc920178a"
+    },
+    {
+      "step": 28,
+      "generationId": "01a2389a-cab1-7a1f-9015-9a6bc7be2bb8",
+      "responseDigest": "sha256:7294f8742c3527adbc6718b80ca43cb045ad935d9f5d09b55f0813e868718ea2",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 29,
+      "generationId": "01a2389a-cab1-7a1f-9015-9a6bc7be2bb8",
+      "responseDigest": "sha256:aad57693457a14e1150d4d3fb32d2253e8560e977044307803152bf9c7a86183",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 30,
+      "generationId": "01a2389a-ce48-7342-a90b-7d985199b312",
+      "responseDigest": "sha256:c903929a0a9a92b22e2982607fc72a0777423a594b2ad04d97f6190dbd197034",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 31,
+      "generationId": "01a2389a-ce48-7342-a90b-7d985199b312",
+      "responseDigest": "sha256:6d2782c5b40b56d36c01c1534b23b5811bbbcf1d1f83121b9ff53bcd95f14560",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 32,
+      "generationId": "01a2389a-d18a-7c14-bea1-8398161fa406",
+      "responseDigest": "sha256:7a94f94aaf189fb723bcd9b22ac12e3c4168bb05e4cd5b876af2e83d63359e2a",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 33,
+      "generationId": "01a2389a-d18a-7c14-bea1-8398161fa406",
+      "responseDigest": "sha256:94ccc4d5abad24e7b886a7bd4461f83c0383c000048bb17c7b9d09101c085726",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 34,
+      "generationId": "01a2389a-d570-79b3-bfe9-e1542a909e5b",
+      "responseDigest": "sha256:18167d30379aeec0986da1ba6386fa783d2496165830666685505b0c8f883c4b",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 35,
+      "generationId": "01a2389a-d570-79b3-bfe9-e1542a909e5b",
+      "responseDigest": "sha256:eb43490c1d0b4e47c8b5f7197c77a01961adb136d4d170953c5746cd3a071d0c",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 36,
+      "generationId": "01a2389a-d8e3-7b62-a581-5734d2869cf2",
+      "responseDigest": "sha256:f3d008d9bf686b7b56103519a795c1854b68b6f3edb2ffa7ad0e50b31c0ec6c7",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 37,
+      "generationId": "01a2389a-d8e3-7b62-a581-5734d2869cf2",
+      "responseDigest": "sha256:aad57693457a14e1150d4d3fb32d2253e8560e977044307803152bf9c7a86183",
+      "inputDigest": "sha256:cb62a77225a3254d95457b076be251e8da56fbcc58cab6d3b897daf6fa6474d0"
+    },
+    {
+      "step": 38,
+      "generationId": "01a2389a-dc87-7b7d-904c-1ac66824a2c3",
+      "responseDigest": "sha256:076296c343fa58458be6675e54fc7d30f96d2b66201bcecfb866c0d6ce9236d2",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 39,
+      "generationId": "01a2389a-dc87-7b7d-904c-1ac66824a2c3",
+      "responseDigest": "sha256:60ee66a398eac3c67e249a88064730cb302984053508c9c62b66130a005b0860",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 40,
+      "generationId": "01a2389a-e019-75e3-bea0-f928ca70ff3b",
+      "responseDigest": "sha256:e87bdf5b10f4de6b25508320750aa6c885dbd3b566ed95efd66a9592cedd2b8c",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 41,
+      "generationId": "01a2389a-e019-75e3-bea0-f928ca70ff3b",
+      "responseDigest": "sha256:60ee66a398eac3c67e249a88064730cb302984053508c9c62b66130a005b0860",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 42,
+      "generationId": "01a2389a-e317-71bd-9c62-474a5cb3054b",
+      "responseDigest": "sha256:46f061cecc7ff8c70b5cabb3e9297b6e19c9a0b5a5a689ca740d7311d7d80e49",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 43,
+      "generationId": "01a2389a-e317-71bd-9c62-474a5cb3054b",
+      "responseDigest": "sha256:60ee66a398eac3c67e249a88064730cb302984053508c9c62b66130a005b0860",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 44,
+      "generationId": "01a2389a-e63c-78bb-871e-8aad03d4d3ed",
+      "responseDigest": "sha256:0c7a796c5ec84765ff0cd6147a6181b505cb2a0cf47d65eefd2e10981b9acaac",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 45,
+      "generationId": "01a2389a-e63c-78bb-871e-8aad03d4d3ed",
+      "responseDigest": "sha256:adbebfd5ede12a21b6cc64e922e90a45bed6e912c366d00451c4225423fa87bf",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 46,
+      "generationId": "01a2389a-e9eb-7340-ad0b-fe9b1798b837",
+      "responseDigest": "sha256:73a3139c66b0ae55af4a428d17db1718313d9e545ec8d5e1ea20f948edeaaa71",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    },
+    {
+      "step": 47,
+      "generationId": "01a2389a-e9eb-7340-ad0b-fe9b1798b837",
+      "responseDigest": "sha256:cc6508c87189ee0fc119e58b8906ad5a28954c937c2ac66257ba4401941e5016",
+      "inputDigest": "sha256:ee8801125cd2bf4c9dc40759bb67bd786a7349f895f7440431874e64b1e63896"
+    }
+  ],
+  "versions": [
+    {
+      "compiler": 1,
+      "scaffold": {
+        "operation": "treatment.draft",
+        "version": 1
+      },
+      "dialect": {
+        "id": "neutral-text",
+        "version": 1
+      },
+      "profileSnapshotId": "sha256:8f05eef7cfc74374198e1daeaa4fdb3c7144ea38ccbb4fe2b8e75ba4cd31b22c"
+    }
+  ],
+  "cost": {
+    "currency": "USD",
+    "actualMicros": 1875,
+    "generations": [
+      {
+        "generationId": "01a2389a-974e-71f5-933c-ef4c59dbfb56",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 30,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 38
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-993f-7f2e-919a-280ccd3f201d",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 30,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 40
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-9b32-76ab-8d00-910c2c9b12ef",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 30,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 39
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-9cd4-7773-b00d-2518511f056b",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 71,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 39
+            },
+            {
+              "unit": "input-token",
+              "amount": 256
+            },
+            {
+              "unit": "output-token",
+              "amount": 37
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-a037-7973-a35a-c6c2ed02c3b0",
+        "caseId": "dialogue-straight",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 71,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 131
+            },
+            {
+              "unit": "output-token",
+              "amount": 39
+            },
+            {
+              "unit": "input-token",
+              "amount": 256
+            },
+            {
+              "unit": "output-token",
+              "amount": 37
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-a384-7cd5-9387-d4f5c51de070",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 70,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 39
+            },
+            {
+              "unit": "input-token",
+              "amount": 255
+            },
+            {
+              "unit": "output-token",
+              "amount": 37
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-a6ef-7336-9926-152d08e6931b",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 84,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 67
+            },
+            {
+              "unit": "input-token",
+              "amount": 283
+            },
+            {
+              "unit": "output-token",
+              "amount": 37
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-aa99-7d72-9eca-a7788079c0c5",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 79,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 56
+            },
+            {
+              "unit": "input-token",
+              "amount": 272
+            },
+            {
+              "unit": "output-token",
+              "amount": 37
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-ae4c-77e1-8036-b9bf3ba16df8",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 86,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 71
+            },
+            {
+              "unit": "input-token",
+              "amount": 287
+            },
+            {
+              "unit": "output-token",
+              "amount": 37
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-b202-7ae6-8bdc-fea3b7258628",
+        "caseId": "restyled-quotation",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 82,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 63
+            },
+            {
+              "unit": "input-token",
+              "amount": 279
+            },
+            {
+              "unit": "output-token",
+              "amount": 37
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-b603-7068-bab5-66f7f4ec4cef",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 32,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 46
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-b7dd-7265-9217-ae571747d477",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 34,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 51
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-b99b-7bf6-bc5d-da151945139a",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 45,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 80
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-bbb6-796d-8e7a-00e5fa56f192",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 46,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 82
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-be66-7ca8-b16c-c58ed66cb907",
+        "caseId": "ordinary-orchard",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 33,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 130
+            },
+            {
+              "unit": "output-token",
+              "amount": 50
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-c096-73d6-92fb-a77129408f61",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 38,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 62
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-c305-7f59-b2d5-c8227a1404b4",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 35,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 55
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-c4e4-7b75-9600-d53133d0f384",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 34,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 51
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-c6d9-7486-a9f7-5c0ee11ac1d2",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 29,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 40
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-c8c3-7ff3-837f-b91718dacbb1",
+        "caseId": "ordinary-ferry",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 36,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 129
+            },
+            {
+              "unit": "output-token",
+              "amount": 56
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-cab1-7a1f-9015-9a6bc7be2bb8",
+        "caseId": "altered-dialogue",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 97,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 71
+            },
+            {
+              "unit": "input-token",
+              "amount": 304
+            },
+            {
+              "unit": "output-token",
+              "amount": 53
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-ce48-7342-a90b-7d985199b312",
+        "caseId": "altered-dialogue",
+        "outcome": "failed",
+        "reason": "rejected:G3:dialogue-not-verbatim",
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 88,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 55
+            },
+            {
+              "unit": "input-token",
+              "amount": 288
+            },
+            {
+              "unit": "output-token",
+              "amount": 53
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-d18a-7c14-bea1-8398161fa406",
+        "caseId": "altered-dialogue",
+        "outcome": "failed",
+        "reason": "rejected:G3:dialogue-not-verbatim",
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 99,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 75
+            },
+            {
+              "unit": "input-token",
+              "amount": 308
+            },
+            {
+              "unit": "output-token",
+              "amount": 57
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-d570-79b3-bfe9-e1542a909e5b",
+        "caseId": "altered-dialogue",
+        "outcome": "failed",
+        "reason": "rejected:G3:dialogue-not-verbatim",
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 88,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 49
+            },
+            {
+              "unit": "input-token",
+              "amount": 282
+            },
+            {
+              "unit": "output-token",
+              "amount": 58
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-d8e3-7b62-a581-5734d2869cf2",
+        "caseId": "altered-dialogue",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 93,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 147
+            },
+            {
+              "unit": "output-token",
+              "amount": 64
+            },
+            {
+              "unit": "input-token",
+              "amount": 297
+            },
+            {
+              "unit": "output-token",
+              "amount": 53
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-dc87-7b7d-904c-1ac66824a2c3",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 87,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 63
+            },
+            {
+              "unit": "input-token",
+              "amount": 288
+            },
+            {
+              "unit": "output-token",
+              "amount": 45
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-e019-75e3-bea0-f928ca70ff3b",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 84,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 56
+            },
+            {
+              "unit": "input-token",
+              "amount": 281
+            },
+            {
+              "unit": "output-token",
+              "amount": 45
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-e317-71bd-9c62-474a5cb3054b",
+        "caseId": "dialogue-curly",
+        "outcome": "succeeded",
+        "reason": null,
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": true,
+              "guards": [
+                "G1",
+                "G2",
+                "G3",
+                "G4",
+                "G7"
+              ]
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 79,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 46
+            },
+            {
+              "unit": "input-token",
+              "amount": 271
+            },
+            {
+              "unit": "output-token",
+              "amount": 45
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-e63c-78bb-871e-8aad03d4d3ed",
+        "caseId": "dialogue-curly",
+        "outcome": "failed",
+        "reason": "rejected:G3:dialogue-not-verbatim",
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 82,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 55
+            },
+            {
+              "unit": "input-token",
+              "amount": 280
+            },
+            {
+              "unit": "output-token",
+              "amount": 45
+            }
+          ]
+        }
+      },
+      {
+        "generationId": "01a2389a-e9eb-7340-ad0b-fe9b1798b837",
+        "caseId": "dialogue-curly",
+        "outcome": "failed",
+        "reason": "rejected:G3:dialogue-not-verbatim",
+        "calls": [
+          {
+            "index": 1,
+            "role": "draft",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          },
+          {
+            "index": 2,
+            "role": "repair",
+            "verdict": {
+              "pass": false,
+              "guard": "G3",
+              "reason": "dialogue-not-verbatim"
+            }
+          }
+        ],
+        "actual": {
+          "form": "reported",
+          "currency": "USD",
+          "amountMicros": 83,
+          "quantities": [
+            {
+              "unit": "input-token",
+              "amount": 139
+            },
+            {
+              "unit": "output-token",
+              "amount": 54
+            },
+            {
+              "unit": "input-token",
+              "amount": 279
+            },
+            {
+              "unit": "output-token",
+              "amount": 46
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "recordings": "packages/testing/recordings/treatment-draft.T0-06.dev-live.json"
+}
