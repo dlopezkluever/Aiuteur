@@ -24,7 +24,7 @@ describe("G3 verbatim", () => {
   });
   it("a source with no dialogue constrains nothing", () => expect(g3Verbatim(["Anything."], "No quotes here.")).toMatchObject({ pass: true }));
   it("checkTreatment keeps the parsed passages of a refused result for HELD, and none of an unparseable one", () => {
-    expect(checkTreatment("Altered \u201cDeliver them.\u201d", SOURCE)).toMatchObject({ passages: null, retained: ["Altered \u201cDeliver them.\u201d"] });
-    expect(checkTreatment("  \n\n ", SOURCE)).toMatchObject({ passages: null, retained: null });
+    expect(checkTreatment("Altered \u201cDeliver them.\u201d", SOURCE)).toMatchObject({ verdict: { pass: false, guard: "G3" }, passages: null });
+    expect(checkTreatment("  \n\n ", SOURCE)).toMatchObject({ verdict: { pass: false, guard: "G1" }, passages: null });
   });
 });

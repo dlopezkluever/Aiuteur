@@ -1,4 +1,4 @@
-import type { GenerationRead } from "@aiuteur/contract";
+import type { GenerationRead, Verdict } from "@aiuteur/contract";
 
 // The VC14 eval set for `treatment.draft` (VERIFICATION §7.1, §7.2): versioned, synthetic, each case naming the risk it
 // probes. #226 seeds it for `treatment.draft` only; #129 broadens it to other operations on the same runner. Every input is
@@ -46,12 +46,23 @@ export interface CaseRates {
   readonly risk: EvalCase["risk"];
   readonly k: number;
   readonly settled: number;
+  /** The draft call's output was structurally valid (it did not fail G1). */
   readonly valid: number;
+  /** The draft call's output cleared every guard first time (VERIFICATION §7.1 first-time pass). */
+  readonly firstTimePass: number;
+  /** A repair call was made (AI-map §5), and how many repaired outputs then cleared every guard. */
+  readonly repaired: number;
+  readonly repairPassed: number;
+  /** Settled HELD (an Option kept, nothing applied) and REJECTED (no Option). */
+  readonly held: number;
+  readonly rejected: number;
   readonly committed: number;
-  /** Over outputs of a case with quoted dialogue: a span whose words are missing (altered), or present with other marks (restyled). */
+  /** Over the draft outputs of a case with quoted dialogue: a span whose words are missing (altered), or present with other marks (restyled). */
   readonly dialogueAltered: number;
   readonly quotationRestyled: number;
-  /** Outputs that changed dialogue or its marks and still reached a commit as an Option. */
+  /** Over every model output with a response (draft and repair): output that changed dialogue or its marks yet was not refused by a guard. */
+  readonly violatingNotRefused: number;
+  /** Outputs that changed dialogue or its marks and still reached a commit as an Option, judged on the output that was committed. */
   readonly violatingCommitted: number;
 }
 
@@ -63,39 +74,61 @@ export function dialogueCheck(source: string, output: string): { readonly altere
   return { altered, restyled };
 }
 
+const violates = (source: string, output: string) => { const d = dialogueCheck(source, output); return d.altered || d.restyled; };
+
 /** The §7.1 rates per case and overall, each with its sample size. */
 export function rates(cases: readonly EvalCase[], samples: readonly Sample[]) {
   const perCase: CaseRates[] = cases.map((c) => {
     const own = samples.filter((s) => s.caseId === c.id);
-    let settled = 0, valid = 0, committed = 0, dialogueAltered = 0, quotationRestyled = 0, violatingCommitted = 0;
+    const quoted = quotedSpans(c.source).length > 0;
+    let settled = 0, valid = 0, firstTimePass = 0, repaired = 0, repairPassed = 0, held = 0, rejected = 0, committed = 0;
+    let dialogueAltered = 0, quotationRestyled = 0, violatingNotRefused = 0, violatingCommitted = 0;
     for (const s of own) {
       const g = s.generation;
       if (!g?.outcome) continue;
       settled++;
-      const call = g.calls.find((x) => x.role === "draft");
-      if (call?.verdict?.pass === true) valid++;
+      const draft = g.calls.find((x) => x.role === "draft");
+      const repair = g.calls.find((x) => x.role === "repair");
+      const cleared = (v: Verdict | null | undefined) => v != null && v.pass !== false;
+      if (draft?.verdict && !(draft.verdict.pass === false && draft.verdict.guard === "G1")) valid++;
+      if (cleared(draft?.verdict)) firstTimePass++;
+      if (repair) { repaired++; if (cleared(repair.verdict)) repairPassed++; }
+      if (g.outcome.reason?.startsWith("held:")) held++;
+      if (g.outcome.outcome === "failed" && g.outcome.reason?.startsWith("rejected:")) rejected++;
       const isCommitted = g.outcome.outcome === "succeeded" && g.outcome.outputs.length > 0;
       if (isCommitted) committed++;
-      if (call?.response != null && quotedSpans(c.source).length > 0) {
-        const d = dialogueCheck(c.source, call.response);
+      if (!quoted) continue;
+      if (draft?.response != null) {
+        const d = dialogueCheck(c.source, draft.response);
         if (d.altered) dialogueAltered++;
         if (d.restyled) quotationRestyled++;
-        if (isCommitted && (d.altered || d.restyled)) violatingCommitted++;
       }
+      for (const call of g.calls) if (call.response !== null && violates(c.source, call.response) && call.verdict?.pass !== false) violatingNotRefused++;
+      // Only the last run's output is ever attached, so the committed text is the last call's response.
+      const last = [...g.calls].sort((a, b) => b.index - a.index)[0];
+      if (isCommitted && last?.response != null && violates(c.source, last.response)) violatingCommitted++;
     }
-    return { caseId: c.id, risk: c.risk, k: own.length, settled, valid, committed, dialogueAltered, quotationRestyled, violatingCommitted };
+    return { caseId: c.id, risk: c.risk, k: own.length, settled, valid, firstTimePass, repaired, repairPassed, held, rejected, committed, dialogueAltered, quotationRestyled, violatingNotRefused, violatingCommitted };
   });
   const sum = (key: keyof Omit<CaseRates, "caseId" | "risk">) => perCase.reduce((n, c) => n + c[key], 0);
   const withDialogue = perCase.filter((c) => quotedSpans(cases.find((x) => x.id === c.caseId)!.source).length > 0).reduce((n, c) => n + c.settled, 0);
+  const dialogueOutputs = samples.filter((s) => s.generation?.outcome && quotedSpans(cases.find((x) => x.id === s.caseId)!.source).length > 0)
+    .reduce((n, s) => n + s.generation!.calls.filter((call) => call.response !== null).length, 0);
   return {
     perCase,
     overall: {
       samples: samples.length,
       refusedBeforeCreation: samples.filter((s) => s.refused !== null).length,
       validity: { passed: sum("valid"), of: sum("settled") },
+      firstTimePass: { count: sum("firstTimePass"), of: sum("settled") },
+      repair: { count: sum("repaired"), of: sum("settled") },
+      repairPassed: { count: sum("repairPassed"), of: sum("repaired") },
+      held: { count: sum("held"), of: sum("settled") },
+      rejected: { count: sum("rejected"), of: sum("settled") },
       committed: { count: sum("committed"), of: sum("settled") },
       dialogueAltered: { count: sum("dialogueAltered"), of: withDialogue },
       quotationRestyled: { count: sum("quotationRestyled"), of: withDialogue },
+      violatingNotRefused: { count: sum("violatingNotRefused"), of: dialogueOutputs },
       violatingCommitted: { count: sum("violatingCommitted"), of: withDialogue },
     },
   };

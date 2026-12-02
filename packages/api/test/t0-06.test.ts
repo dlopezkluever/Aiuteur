@@ -227,21 +227,21 @@ describe("guards over authored adversarial proposals", () => {
     expect(wire(w)).toHaveLength(1);
   });
 
-  it("a stale base prevents the repair call: the refused proposal is retained as a held Option that cannot be chosen", async () => {
-    let account = "";
-    // Only step 1 is recorded: a repair call would fail the scenario.
-    const w = await world([synthetic(1, ALTERED)], { beforeSubmit: moveOn(() => account) });
-    const c = await pasted(w, SOURCE);
-    account = c.accountId;
-    const generation = generationOf((await draft(w, c)).body);
-    expect(wire(w)).toHaveLength(1);
-    expect(generation.runs).toHaveLength(1);
-    expect(generation.calls).toEqual([expect.objectContaining({ role: "draft", response: ALTERED, verdict: { pass: false, guard: "G3", reason: "dialogue-not-verbatim" } })]);
-    expect(generation.outcome).toMatchObject({ outcome: "succeeded", reason: "held:G4:base-changed" });
-    const option = generation.outcome!.outputs[0]!.objectId;
-    const chosen = await w.call("POST", `${c.base}/treatment-options/${option}/choose`, c.cookie, {});
-    expect(chosen.status).toBe(422);
-    expect(await chosen.json()).toEqual({ result: "Refused", reason: "invariant-violated" });
+  it("a stale base prevents the repair call, and altered or restyled dialogue is still REJECTED: it never becomes a held Option", async () => {
+    for (const bad of [ALTERED, RESTYLED]) {
+      let account = "";
+      // Only step 1 is recorded: a repair call would fail the scenario.
+      const w = await world([synthetic(1, bad)], { beforeSubmit: moveOn(() => account) });
+      const c = await pasted(w, SOURCE);
+      account = c.accountId;
+      const generation = generationOf((await draft(w, c)).body);
+      expect(wire(w)).toHaveLength(1);
+      expect(generation.runs).toHaveLength(1);
+      // The raw output and its refusal stay on the call log; nothing is committed, so there is nothing to choose.
+      expect(generation.calls).toEqual([expect.objectContaining({ role: "draft", response: bad, verdict: { pass: false, guard: "G3", reason: "dialogue-not-verbatim" } })]);
+      expect(generation.outcome).toMatchObject({ outcome: "failed", reason: "rejected:G3:dialogue-not-verbatim", outputs: [] });
+      expect(await rows("object", c.accountId)).toBe(1);
+    }
   });
 });
 

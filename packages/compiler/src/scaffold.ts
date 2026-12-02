@@ -22,11 +22,26 @@ export const SCAFFOLDS: Readonly<Record<PackageOperation, Scaffold>> = Object.fr
   }),
 });
 
-/** The one bounded repair call's wording (AI-RESPONSIBILITY-MAP §5): versioned data, like every scaffold. It names the refusing guard and reason and carries the refused response. */
+/**
+ * What each guard refusal means, in words the model can act on. The reason codes are the guards' own (AI-map §3); a code
+ * not listed here still names its guard and reason.
+ */
+const REPAIR_REASONS: Readonly<Record<string, string>> = Object.freeze({
+  "G1:empty": "The response was empty.",
+  "G1:not-well-formed-text": "The response contained characters that are not valid text.",
+  "G2:unresolved-handle": "The response contained a bracketed reference such as [D1] that does not exist; write the text itself instead.",
+  "G3:dialogue-not-verbatim": "A line of dialogue quoted in the Source Material is missing or was changed. Every quoted line must appear exactly as the Source Material writes it, character for character, with the same quotation marks.",
+  "G3:dialogue-out-of-order": "The quoted lines of dialogue from the Source Material appear in a different order. Keep them in the order the Source Material gives them.",
+  "G3:dialogue-count": "A quoted line of dialogue from the Source Material appears a different number of times than in the Source Material. Use each quoted line exactly as many times as the Source Material does.",
+});
+
+/** The one bounded repair call's wording (AI-RESPONSIBILITY-MAP §5): versioned data, like every scaffold. It names the refusing guard and reason, says what that means, and carries the refused response. */
 export const REPAIR_SCAFFOLD = Object.freeze({
   version: 1,
   evidence: "UNVERIFIED: no VC14 eval record exists for this wording; see the evidence stop-line in change-records/T0-06.md. AI-RESPONSIBILITY-MAP §5, GENERATION-PACKAGE §11",
-  text: (failure: { readonly guard: string; readonly reason: string }, previous: string) =>
-    `Your previous response was refused by check ${failure.guard} (${failure.reason}). Correct that problem and nothing else. ` +
-    `Return only the corrected Treatment text. The refused response follows.\n\n${previous}`,
+  text: (failure: { readonly guard: string; readonly reason: string }, previous: string) => {
+    const meaning = REPAIR_REASONS[`${failure.guard}:${failure.reason}`];
+    return `Your previous response was refused by check ${failure.guard} (${failure.reason}). ${meaning === undefined ? "" : `${meaning} `}` +
+      `Correct that problem and nothing else. Return only the corrected Treatment text. The refused response follows.\n\n${previous}`;
+  },
 });

@@ -40,16 +40,14 @@ export interface Checked {
   readonly verdict: Verdict;
   /** The proposal, only when every guard passed. */
   readonly passages: string[] | null;
-  /** What G1 could parse, even when a later guard refused it: kept for a HELD result, never committed as clean. */
-  readonly retained: string[] | null;
 }
 
 /** G1 Schema: the response is well-formed text with at least one passage. (A cut-off response is a failure of the transport, never accepted.) */
 export function g1Schema(response: string): Checked {
-  if (response.includes("\u0000") || !response.isWellFormed()) return { verdict: reject("G1", "not-well-formed-text"), passages: null, retained: null };
+  if (response.includes("\u0000") || !response.isWellFormed()) return { verdict: reject("G1", "not-well-formed-text"), passages: null };
   const found = passages(response);
-  if (found.length === 0) return { verdict: reject("G1", "empty"), passages: null, retained: null };
-  return { verdict: { pass: true, guards: ["G1"] }, passages: found, retained: found };
+  if (found.length === 0) return { verdict: reject("G1", "empty"), passages: null };
+  return { verdict: { pass: true, guards: ["G1"] }, passages: found };
 }
 
 /** G2 Reference integrity: the Treatment compiles no handles, so a handle-like token in the response cannot resolve in the input snapshot. */
@@ -83,8 +81,8 @@ export function g3Verbatim(found: readonly string[], source: string): Verdict {
 export function checkTreatment(response: string, source: string): Checked {
   const schema = g1Schema(response);
   if (schema.passages === null) return schema;
-  for (const verdict of [g2References(schema.passages), g3Verbatim(schema.passages, source)]) if (!verdict.pass) return { verdict, passages: null, retained: schema.passages };
-  return { verdict: { pass: true, guards: ["G1", "G2", "G3"] }, passages: schema.passages, retained: schema.passages };
+  for (const verdict of [g2References(schema.passages), g3Verbatim(schema.passages, source)]) if (!verdict.pass) return { verdict, passages: null };
+  return { verdict: { pass: true, guards: ["G1", "G2", "G3"] }, passages: schema.passages };
 }
 
 /** What a base unit was when the Generation read it, and what it is when the result arrives. */

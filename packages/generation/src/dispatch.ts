@@ -9,8 +9,8 @@ import type { Clock, GenerationRow, Ids, JobRow, Leased, ReadTx, Scope, Store, W
 
 /** What an operation supplies to settle its output (FC6: `validate` and `attach`); `generation` runs them inside the settling transaction. */
 export interface OperationSettler<P> {
-  /** G1 to G3 over the raw response and the inputs the Generation read: pure. `proposal` is set only when every guard passed; `retained` is what G1 could parse, kept for a HELD result. */
-  validate(response: string, inputs: ResolvedInputs): { readonly verdict: Verdict; readonly proposal: P | null; readonly retained: P | null };
+  /** G1 to G3 over the raw response and the inputs the Generation read: pure. `proposal` is set only when every guard passed. */
+  validate(response: string, inputs: ResolvedInputs): { readonly verdict: Verdict; readonly proposal: P | null };
   /** The current state of what the Generation read, in the settling transaction (null when it is gone). */
   current(rtx: ReadTx, scope: Scope, projectId: ProjectId, inputs: ResolvedInputs): Promise<ResolvedInputs | null>;
   /** G4: is the base the Generation read still current? A changed base is HELD, never applied. */
@@ -214,16 +214,17 @@ export function createDispatch(options: DispatchOptions) {
         await call(wtx, operationRef, text, v, reported);
         await settleFailed(wtx, lease, generation, job, "submitting", { failureClass: "unknown", billed: "yes", reason: v.pass === true ? "rejected" : `rejected:${v.guard}:${v.reason}`, operationRef }, cost, countedNow("yes", text, reported));
       };
-      // G4 reads the base in this transaction. A changed base is HELD: the paid output is stored as an Option (HeldAsOption), never applied.
+      // A G1 to G3 refusal is REJECTED whatever the base did: there is no "use anyway" for altered dialogue (AI-map §5), so
+      // such output is never an Option. Its raw text stays on the call log.
+      const proposal = checked.proposal;
+      if (proposal === null) return rejected(checked.verdict);
+      // G4 reads the base in this transaction. A changed base is HELD: the clean paid output is stored as an Option, never applied.
       const base = operation.base(inputs, await operation.current(wtx, scope, generation.projectId, inputs));
       const held = base.pass !== true;
-      const proposal = held ? checked.retained : checked.proposal;
-      if (proposal === null) return rejected(checked.verdict);
       const plan = operation.attach(proposal, generationId, () => ids.ordered());
       const provenance = g7Provenance(plan.body, generationId);
       if (!provenance.pass) return rejected(provenance);
-      // A held result that also failed a guard keeps that failing verdict on the call log, so it can never be chosen as clean.
-      await call(wtx, operationRef, text, held ? (checked.verdict.pass === false ? checked.verdict : base) : passed(checked.verdict, base, provenance), reported);
+      await call(wtx, operationRef, text, held ? base : passed(checked.verdict, base, provenance), reported);
       const objectId = ids.ordered() as ObjectId;
       const initiation = generation.initiation as { actionGroup: string };
       const committed = await history.commit(wtx, scope, { kind: plan.kind, projectId: generation.projectId, objectId, base: 0, body: plan.body },
