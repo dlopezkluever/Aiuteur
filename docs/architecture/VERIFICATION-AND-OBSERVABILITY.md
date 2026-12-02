@@ -131,7 +131,7 @@ Eight independent lines, each cheap, so removing one still leaves the rule stand
 | # | Line | Mechanism |
 |---|---|---|
 | 1 | **Type** | An adapter is `RealAdapter` or `FakeAdapter` (branded). The `production` composition root accepts `RealAdapter` only; a fake is not assignable. Only a fake extends `FakeTransport`, whose `kind` is `fake` |
-| 2 | **Location (R19)** | Fakes live in `testing/`. Only composition roots for local, ci and staging, and tests, import it (import-boundary check); a `ProviderTransport` implementation outside the adapters or `testing/` fails the build |
+| 2 | **Location (R19)** | Fakes live in `testing/`. Only composition roots for local, ci, dev-live (Record 7 DL7.4) and staging, and tests, import it (import-boundary check); a `ProviderTransport` implementation outside the adapters or `testing/` fails the build |
 | 3 | **Environment is injected (R24)** | The `environment` value is read only in composition roots and passed down; no module branches on ambient test flags |
 | 4 | **Loader (F2)** | The Catalogue loader refuses a production boot that loads a fake Offering or resolves any default chain to one. Missing key means the Offering is unavailable with a reason; there is **no fallback** to anything |
 | 5 | **Send gate (F3, amended)** | The dispatch gate adds: `environment = production ⇒ Offering kind = real`. This is the last step of the one send path, so a defect anywhere above it is still stopped |
@@ -324,7 +324,7 @@ Candidate categories for the spec to select from: the lossy screenplay round-tri
 
 | # | Rule | Enforced by |
 |---|---|---|
-| R19 | Test doubles live in `testing/`; only composition roots of local, ci and staging, and tests, import it; a provider fake extends `FakeTransport` and carries `kind: fake` | Import-boundary check; the `RealAdapter`/`FakeAdapter` brand |
+| R19 | Test doubles live in `testing/`; only composition roots of local, ci, dev-live (Record 7 DL7.4) and staging, and tests, import it; a provider fake extends `FakeTransport` and carries `kind: fake` | Import-boundary check; the `RealAdapter`/`FakeAdapter` brand |
 | R20 | Doubles enter only through ports; module-mocking APIs are banned on repository modules | Lint |
 | R21 | A test imports the unit under test through its public entry only; two implementations are compared only in a conformance suite | Import-boundary check on test files |
 | R22 | The trace fields (§2.1) are part of the Generation and run-history shapes and are propagated to the provider where accepted | Type; `ProviderTransport` conformance (VC4); operation harness (VC5) |
