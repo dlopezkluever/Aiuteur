@@ -526,6 +526,44 @@ describe("a Generation's actual cost covers every run once (BUSINESS §4.4, §5.
     expect(inFlight).toMatchObject({ actual: null, countedMicros: run1, pendingMicros: repairUpper });
   });
 
+  // B1-residual (independent verification of 23b624e): the action is the unit, so the per-action cap counts run 1 too.
+  it("the per-action cap covers the whole action: run 1's count plus the repair's bound, exact at both sides", async () => {
+    const free = await world([synthetic(1, ALTERED), synthetic(2, FIXED)]);
+    const learned = generationOf((await draft(free, await pasted(free, SOURCE))).body);
+    const run1 = micros(learned.calls[0]!.reportedCost!);
+    const repairUpper = upperOfRequest(learned.calls[1]!.renderedRequest!);
+    const draftUpper = await upperOf(free, await pasted(free, SOURCE));
+    // The verifier's case: a per-action cap the repair alone fits, and the draft alone fits, but not both.
+    expect(repairUpper).toBeGreaterThan(draftUpper);
+    const run = async (perActionMicros: number, proposals: readonly RecordedProposal[]) => {
+      const w = await world(proposals, { caps: { ...NO_CAPS, creator: { dailyMicros: null, monthlyMicros: null, perActionMicros } } });
+      const c = await pasted(w, SOURCE);
+      await store.write(await scopeOf(c.cookie), (tx) => tx.putSettings({ treatmentOptionCount: 3, timeZone: "America/Chicago" }));
+      return { w, generation: generationOf((await draft(w, c)).body) };
+    };
+    const short = await run(run1 + repairUpper - 1, [synthetic(1, ALTERED)]);
+    expect(wire(short.w)).toHaveLength(1);
+    expect(short.generation.runs.map((r) => r.reason)).toEqual(["rejected:G3:dialogue-not-verbatim;repair-not-admitted:creator-cap:action"]);
+    const exact = await run(run1 + repairUpper, [synthetic(1, ALTERED), synthetic(2, FIXED)]);
+    expect(exact.generation.calls.map((call) => call.role)).toEqual(["draft", "repair"]);
+  });
+
+  it("the repair is admitted at its stale-price WIDENED bound (BUSINESS §4.3), exact at both sides", async () => {
+    const STALE = { widenAfterDays: 1, unknownAfterDays: 73_000, driftPermille: 100 };
+    const free = await world([synthetic(1, ALTERED), synthetic(2, FIXED)], { pricePolicy: STALE });
+    const learned = generationOf((await draft(free, await pasted(free, SOURCE))).body);
+    const run1 = micros(learned.calls[0]!.reportedCost!);
+    const widenedRepair = Math.ceil((upperOfRequest(learned.calls[1]!.renderedRequest!) * 1100) / 1000);
+    const run = async (dailyMicros: number, proposals: readonly RecordedProposal[]) => {
+      const w = await world(proposals, { pricePolicy: STALE, caps: { ...NO_CAPS, creator: { dailyMicros, monthlyMicros: null, perActionMicros: null } } });
+      const c = await pasted(w, SOURCE);
+      await store.write(await scopeOf(c.cookie), (tx) => tx.putSettings({ treatmentOptionCount: 3, timeZone: "America/Chicago" }));
+      return generationOf((await draft(w, c)).body);
+    };
+    expect((await run(run1 + widenedRepair - 1, [synthetic(1, ALTERED)])).runs.map((r) => r.reason)).toEqual(["rejected:G3:dialogue-not-verbatim;repair-not-admitted:creator-cap:daily"]);
+    expect((await run(run1 + widenedRepair, [synthetic(1, ALTERED), synthetic(2, FIXED)])).calls.map((call) => call.role)).toEqual(["draft", "repair"]);
+  });
+
   it("a repair whose own estimate is not trivial never starts automatically, even with no cap configured", async () => {
     // A long refused answer makes the repair request (which carries it) cost more than the trivial threshold.
     const long = `${ALTERED}\n\n${"The ferry crosses again and again under a low grey sky. ".repeat(160)}`;

@@ -127,7 +127,7 @@ export interface Caps {
 export interface SpendFact { readonly createdAt: string; readonly estimate: unknown; readonly actual: unknown | null;
   /** The sum of its runs' counted amounts (`generation_run.counted_micros`); null when it has no run yet or any run predates the column. */
   readonly countedMicros: number | null;
-  /** The upper bounds admitted for its later runs that have not settled yet (the repair, `job.admitted_micros`); null when such a run has none recorded. */
+  /** The upper bounds admitted for its later runs that have not settled yet (the repair, `job.admitted_micros`); null when such a run has none recorded (no current path enqueues one without a bound). */
   readonly pendingMicros: number | null;
 }
 
@@ -136,8 +136,9 @@ export const upperBound = (estimate: Estimate): number | null => (estimate.form 
 /**
  * What one Generation counts toward committed spend (BUSINESS §5.3, §6.3): its approved estimate while its first run is
  * unsettled; then the sum of what each settled run counts (`runCounted`, written with the run) plus the upper bound admitted for
- * a later run still in flight (the repair), so every run is represented exactly once. Runs written before per-run counts existed
- * fall back to the Generation's actual, or its estimate when that is unavailable.
+ * a later run still in flight (the repair), so every run is represented exactly once. A later run with no recorded bound counts
+ * the approved estimate in its place; that is not an upper bound (a repair request is larger), but no current path enqueues one.
+ * Runs written before per-run counts existed fall back to the Generation's actual, or its estimate when that is unavailable.
  */
 function committed(fact: SpendFact): number {
   const upper = upperBound(estimateSchema.parse(fact.estimate)) ?? 0;
@@ -224,4 +225,20 @@ export function admit(input: {
   if (creator.dailyMicros !== null && day + upper > creator.dailyMicros) return { result: "refused", reason: "creator-cap", cap: "daily", remainingMicros: Math.max(0, creator.dailyMicros - day) };
   if (creator.monthlyMicros !== null && month + upper > creator.monthlyMicros) return { result: "refused", reason: "creator-cap", cap: "monthly", remainingMicros: Math.max(0, creator.monthlyMicros - month) };
   return { result: "admitted" };
+}
+
+/**
+ * Admission of a further automatic run of a Generation the creator already approved, such as the one bounded repair
+ * (JOB-LIFECYCLE §5.3 item 2; BUSINESS §3: "each automatic trivial retry also runs `spend.admit`"). The approval covered one
+ * billable run, so a further one starts only when its own upper bound is below the trivial threshold, and `admit` admits it.
+ * The action is the unit (BUSINESS §3): the per-action cap tests what this action already counts (`actionMicros`, its settled
+ * runs) plus this run's bound. The daily, monthly and ceiling checks read the action's runs through `facts`, as for any action.
+ */
+export function admitFurtherRun(input: Parameters<typeof admit>[0] & { readonly actionMicros: number }): Admission | { readonly result: "refused"; readonly reason: "not-trivial" } {
+  const upper = upperBound(input.estimate);
+  if (upper === null) return { result: "refused", reason: "price-unknown" };
+  if (upper >= TRIVIAL_SPEND_MICROS) return { result: "refused", reason: "not-trivial" };
+  const { perActionMicros } = input.caps.creator;
+  const creator = { ...input.caps.creator, perActionMicros: perActionMicros === null ? null : Math.max(0, perActionMicros - input.actionMicros) };
+  return admit({ ...input, caps: { ...input.caps, creator } });
 }

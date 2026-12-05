@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { priceEntries } from "@aiuteur/providers";
-import { admit, derivedQuantities, runCounted, settleActual, upperBoundMicros, type Caps, type SpendFact } from "@aiuteur/spend";
+import { admit, admitFurtherRun, derivedQuantities, TRIVIAL_SPEND_MICROS, runCounted, settleActual, upperBoundMicros, type Caps, type SpendFact } from "@aiuteur/spend";
 import { FAKE_TEXT_PROFILE, syntheticCatalogue } from "@aiuteur/testing";
 
 // spend.admit over explicit values (BUSINESS §6.3). No production default exists; every figure here is a test value.
@@ -75,7 +75,7 @@ describe("committed spend", () => {
     const inFlight: SpendFact[] = [{ createdAt: "2026-06-10T12:00:00Z", estimate: point(500), actual: null, countedMicros: 300, pendingMicros: 700 }];
     expect(admit({ estimate: point(100), facts: inFlight, now, caps: caps({ dailyMicros: 1_099 }), timeZone: "UTC" })).toMatchObject({ result: "refused", remainingMicros: 99 });
     expect(admit({ estimate: point(100), facts: inFlight, now, caps: caps({ dailyMicros: 1_100 }), timeZone: "UTC" })).toEqual({ result: "admitted" });
-    // A later run with no admitted bound recorded counts the Generation's estimate in its place (conservative).
+    // A later run with no admitted bound recorded counts the Generation's estimate in its place (no current path enqueues one).
     const unrecorded: SpendFact[] = [{ ...inFlight[0]!, pendingMicros: null }];
     expect(admit({ estimate: point(100), facts: unrecorded, now, caps: caps({ dailyMicros: 899 }), timeZone: "UTC" })).toMatchObject({ result: "refused", remainingMicros: 99 });
   });
@@ -102,5 +102,25 @@ describe("periods are the Account's local calendar day and month (BUSINESS §6.1
   it("an Account with a limit but no timezone cannot be admitted; with no limit it needs none", () => {
     expect(() => admit({ estimate: point(100), facts: [], now: 0, caps: caps({ dailyMicros: 1 }), timeZone: null })).toThrow(/time zone/);
     expect(admit({ estimate: point(100), facts: [], now: 0, caps: caps({}), timeZone: null })).toEqual({ result: "admitted" });
+  });
+});
+
+describe("a further automatic run of an approved action (the repair: JOB-LIFECYCLE §5.3 item 2; BUSINESS §3)", () => {
+  const now = at("2026-06-10T13:00:00Z");
+  const further = (estimate: number, c: Caps, actionMicros = 0) => admitFurtherRun({ estimate: point(estimate), facts: [], now, caps: c, timeZone: "UTC", actionMicros });
+  it("starts only below the trivial threshold ($0.05), whatever the caps", () => {
+    expect(TRIVIAL_SPEND_MICROS).toBe(50_000);
+    expect(further(49_999, caps({}))).toEqual({ result: "admitted" });
+    expect(further(50_000, caps({}))).toEqual({ result: "refused", reason: "not-trivial" });
+  });
+  it("the per-action cap tests the whole action: what it already counts plus this run's bound, exact at the boundary", () => {
+    // The action counted 2,619 in run 1; the repair's bound is 33,711: the action may reach 36,330.
+    expect(further(33_711, caps({ perActionMicros: 36_330 }), 2_619)).toEqual({ result: "admitted" });
+    expect(further(33_711, caps({ perActionMicros: 36_329 }), 2_619)).toMatchObject({ result: "refused", reason: "creator-cap", cap: "action" });
+    // A cap the action has already used up refuses any further run, and never reports a negative remainder.
+    expect(further(1, caps({ perActionMicros: 2_000 }), 2_619)).toEqual({ result: "refused", reason: "creator-cap", cap: "action", remainingMicros: 0 });
+  });
+  it("an unknown estimate is refused", () => {
+    expect(admitFurtherRun({ estimate: { form: "unknown" as const, reason: "no-price-entry" as const, basis: point(0).basis }, facts: [], now, caps: caps({}), timeZone: "UTC", actionMicros: 0 })).toEqual({ result: "refused", reason: "price-unknown" });
   });
 });
