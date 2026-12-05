@@ -174,8 +174,8 @@ export const EVAL_SET = TREATMENT_DRAFT_EVAL_SET;
 /**
  * The capture and sampling runner (#226; VERIFICATION §3.5, §7.1, §7.2). Runs each eval case k times on the eval Account,
  * cheapest first, through the operation's real path, and stops on the first hard failure: a refusal before creation (the cap)
- * or a platform-configuration failure. Each raw response becomes a `dev-live` recorded proposal through the capture path
- * only, as stored; the report gives the §7.1 rates with k and sample size.
+ * or a platform-configuration failure. Each raw response (draft and repair) becomes a `dev-live` recorded proposal through the
+ * capture path only, as stored; the report gives the §7.1 rates with k and sample size.
  */
 export async function runCapture(root: DevLive, input: { readonly cases: readonly EvalCase[]; readonly k: number; readonly caps: Caps }) {
   const eval_ = await root.evalAccount(input.caps);
@@ -194,7 +194,10 @@ export async function runCapture(root: DevLive, input: { readonly cases: readonl
       const generation: GenerationRead = result.generation;
       samples.push({ caseId: c.id, generation, refused: null });
       if (generation.testProvider) throw new Error("the eval Account was served by a fake: DL7.4 routing is broken");
-      if (generation.calls.some((call) => call.role === "draft" && call.response !== null)) proposals.push(capturedProposal({ environment: root.environment, generation, step: proposals.length + 1, sourceText: c.source }));
+      // Every model output is recorded, the repair call's too, in call order: a replay serves them as consecutive steps.
+      for (const call of [...generation.calls].sort((a, b) => a.index - b.index)) {
+        if (call.response !== null) proposals.push(capturedProposal({ environment: root.environment, generation, step: proposals.length + 1, sourceText: c.source, callIndex: call.index }));
+      }
       const failure = generation.runs.find((r) => r.failureClass === "platform-configuration");
       if (failure) { stopped = `hard failure: ${failure.reason ?? "platform-configuration"}`; break outer; }
     }

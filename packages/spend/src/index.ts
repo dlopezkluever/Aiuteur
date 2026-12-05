@@ -1,9 +1,9 @@
 import { actualCostSchema, estimateSchema, type ActualCost, type Billed, type Estimate, type RenderedRequest } from "@aiuteur/contract";
-import { billedQuantities, type BilledQuantity, type BilledQuantityRule, type Declared, type PriceEntry } from "@aiuteur/providers";
+import { billedQuantities, count, type BilledQuantity, type BilledQuantityRule, type Declared, type PriceEntry } from "@aiuteur/providers";
 
 // Draft FC10 `spend.estimate` (BUSINESS-AND-OPERATIONS §4.2, §4.3; MODULE §3.3). Read-only and
 // computed from the Rendered request itself, so the price and the request cannot describe
-// different things. `spend.admit` tests an action's upper bound against the caps; confirmation and the spend view are later.
+// different things. `admit` (T0-06) is the creation-time spend check; there is no balance, ledger or reservation.
 
 /** Staleness of published prices (BUSINESS §4.3): tunable configuration, not architecture. */
 export interface PricePolicy {
@@ -63,19 +63,58 @@ export function estimate(input: EstimateInput): Estimate {
 }
 
 /**
- * The actual cost of one run, set once at settlement (JOB-LIFECYCLE §4): the provider's reported quantities priced by the
- * Offering's entries. Nothing reported, or a unit with no entry, is `unknown` with what is known about billing.
+ * The billed quantities of ONE run, derived from that run's own Rendered request and answer (BUSINESS §4.4, "computed"): what
+ * the request fixes exactly, and for token-priced text the output the declared counter finds in the response, within the
+ * request's bounds. Null when the quantity genuinely cannot be known (no declared rule, or a bound that only the provider knows).
  */
-export function actual(reported: readonly { readonly unit: BilledQuantity["unit"]; readonly amount: number }[] | null, entries: readonly PriceEntry[], billed: Billed): ActualCost {
-  if (reported === null) return { form: "unknown", billed };
-  let amountMicros = 0;
-  for (const quantity of reported) {
-    const entry = entries.find((e) => e.unit === quantity.unit);
-    if (!entry) return { form: "unknown", billed };
-    amountMicros += Math.ceil((quantity.amount * entry.priceMicros) / entry.per);
+export function derivedQuantities(rule: Declared<BilledQuantityRule>, request: RenderedRequest, response: string | null): Quantity[] | null {
+  if (rule.state !== "declared") return null;
+  let quantities: BilledQuantity[];
+  try { quantities = billedQuantities(rule.value, request); } catch (error) { if (error instanceof RangeError) return null; throw error; }
+  const out: Quantity[] = [];
+  for (const q of quantities) {
+    if (q.bounds.min === q.bounds.max) out.push({ unit: q.unit, amount: q.bounds.max });
+    else if (rule.value.rule === "text-tokens" && q.unit === "output-token" && response !== null) out.push({ unit: q.unit, amount: Math.min(q.bounds.max, Math.max(q.bounds.min, count(response, rule.value.counter))) });
+    else return null;
   }
-  return { form: "reported", currency: "USD", amountMicros, quantities: reported.map((q) => ({ unit: q.unit, amount: q.amount })) };
+  return out;
 }
+
+/** One run known to have been billed: what the provider reported for it, and what its own request and answer derive. */
+export interface RunQuantities { readonly reported: readonly Quantity[] | null; readonly derived: readonly Quantity[] | null }
+
+/**
+ * The Generation's actual cost, set once at settlement (JOB-LIFECYCLE §4; BUSINESS §4.4), over every run billed `yes`: each run
+ * is priced by its own reported quantities, else its own derived ones, and the costs add (each run once). The form is
+ * `reported` when every run was reported, `computed` otherwise. A run whose quantity cannot be known makes the whole actual
+ * `unknown` (billed yes), which the cap check counts at the Generation's estimate. Runs billed `no` or `maybe` are not in `runs`:
+ * `no` costs nothing and `maybe` is counted by its run's own counted amount (`runCounted`), never twice. With no billed run the actual is `unknown`
+ * with what is known about billing.
+ */
+export function settleActual(runs: readonly RunQuantities[], entries: readonly PriceEntry[], billed: Billed): ActualCost {
+  if (runs.length === 0) return { form: "unknown", billed };
+  let amountMicros = 0;
+  const quantities: Quantity[] = [];
+  for (const run of runs) {
+    const used = run.reported ?? run.derived;
+    if (used === null) return { form: "unknown", billed: "yes" };
+    for (const quantity of used) {
+      const entry = entries.find((e) => e.unit === quantity.unit);
+      if (!entry) return { form: "unknown", billed: "yes" };
+      amountMicros += Math.ceil((quantity.amount * entry.priceMicros) / entry.per);
+      quantities.push({ unit: quantity.unit, amount: quantity.amount });
+    }
+  }
+  return { form: runs.every((run) => run.reported !== null) ? "reported" : "computed", currency: "USD", amountMicros, quantities };
+}
+type Quantity = { readonly unit: BilledQuantity["unit"]; readonly amount: number };
+
+/**
+ * The trivial spend threshold (BUSINESS §3; JOB-LIFECYCLE §5.3): a further run of a Generation, beyond the one the creator
+ * approved, may start automatically only when its own estimate is below it. $0.05, creator-ratified; BUSINESS §9 lists it as
+ * configuration, and it moves there when a second consumer or a tuning need appears.
+ */
+export const TRIVIAL_SPEND_MICROS = 50_000;
 
 /** Creator caps and the hidden operator ceiling, in micro-units per account calendar period. Configuration with no default (BUSINESS §9); null means no limit. */
 export interface Caps {
@@ -84,20 +123,61 @@ export interface Caps {
   readonly ceiling: { readonly dailyMicros: number | null; readonly monthlyMicros: number | null };
 }
 
-/** What the committed-spend rule reads of one Generation: its approved estimate and, once settled, its actual cost. */
-export interface SpendFact { readonly createdAt: string; readonly estimate: unknown; readonly actual: unknown | null }
+/** What the committed-spend rule reads of one Generation. */
+export interface SpendFact { readonly createdAt: string; readonly estimate: unknown; readonly actual: unknown | null;
+  /** The sum of its runs' counted amounts (`generation_run.counted_micros`); null when it has no run yet or any run predates the column. */
+  readonly countedMicros: number | null;
+  /** The upper bounds admitted for its later runs that have not settled yet (the repair, `job.admitted_micros`); null when such a run has none recorded (no current path enqueues one without a bound). */
+  readonly pendingMicros: number | null;
+}
 
 export const upperBound = (estimate: Estimate): number | null => (estimate.form === "point" ? estimate.amountMicros : estimate.form === "range" ? estimate.maxMicros : null);
 
 /**
- * What one Generation counts toward committed spend (BUSINESS §5.3, §6.3): its approved estimate's upper bound while unsettled;
- * once settled, its actual cost, or the upper bound when the actual is unknown and may have been billed.
+ * What one Generation counts toward committed spend (BUSINESS §5.3, §6.3): its approved estimate while its first run is
+ * unsettled; then the sum of what each settled run counts (`runCounted`, written with the run) plus the upper bound admitted for
+ * a later run still in flight (the repair), so every run is represented exactly once. A later run with no recorded bound counts
+ * the approved estimate in its place; that is not an upper bound (a repair request is larger), but no current path enqueues one.
+ * Runs written before per-run counts existed fall back to the Generation's actual, or its estimate when that is unavailable.
  */
 function committed(fact: SpendFact): number {
   const upper = upperBound(estimateSchema.parse(fact.estimate)) ?? 0;
-  if (fact.actual === null) return upper;
+  if (fact.actual === null) return fact.countedMicros === null ? upper : fact.countedMicros + (fact.pendingMicros ?? upper);
+  if (fact.countedMicros !== null) return fact.countedMicros;
   const actual = actualCostSchema.parse(fact.actual);
   return actual.form === "unknown" ? (actual.billed === "no" ? 0 : upper) : actual.amountMicros;
+}
+
+/**
+ * The most one run can bill, from that run's own Rendered request: the upper bound of the canonical `estimate` (so the same
+ * declared rule, price entries and stale-price widening BUSINESS §4.3 applies at admission apply here, once). Null when the
+ * estimate is unknown (no rule, no usable price entry, undetermined quantity).
+ */
+export function upperBoundMicros(input: EstimateInput): number | null {
+  const e = estimate(input);
+  return e.form === "point" ? e.amountMicros : e.form === "range" ? e.maxMicros : null;
+}
+
+/**
+ * What one run counts toward committed spend, once (BUSINESS §5.3): `no` nothing; `yes` its actual, reported else derived
+ * from its own request and answer; `maybe`, or a `yes` whose quantity cannot be known, the run's own upper bound until
+ * reconciled. The upper bound is exposure, never recorded as an actual.
+ */
+export function runCounted(run: { readonly billed: Billed; readonly reported: readonly Quantity[] | null; readonly derived: readonly Quantity[] | null; readonly upperMicros: number }, entries: readonly PriceEntry[]): number {
+  if (run.billed === "no") return 0;
+  if (run.billed === "yes") {
+    const used = run.reported ?? run.derived;
+    if (used !== null) {
+      let total = 0;
+      for (const q of used) {
+        const entry = entries.find((e) => e.unit === q.unit);
+        if (!entry) return run.upperMicros;
+        total += Math.ceil((q.amount * entry.priceMicros) / entry.per);
+      }
+      return total;
+    }
+  }
+  return run.upperMicros;
 }
 
 /** How far back the facts must reach for any Account's current calendar month to be covered, whatever its timezone. */
@@ -122,8 +202,8 @@ export type Admission =
  * FC10 `spend.admit` (BUSINESS §6.3). Allowed when committed spend for the period plus this action's upper-bound estimate stays
  * within the creator's cap and the operator ceiling. The caller runs it in the transaction that creates the Generation, under
  * the Account's write lock, with every Generation of the Account since the month began (`facts`), so concurrent creations
- * cannot jointly exceed a limit. Periods are the Account's local calendar day and month. The ceiling is tested first: raising a
- * creator cap cannot clear it. A capped smoke or eval Account is bounded by exactly this function (VERIFICATION §7.2).
+ * cannot jointly exceed a limit. Periods are the Account's local calendar day and month. The ceiling is tested first: raising a creator cap cannot clear it.
+ * A capped smoke or eval Account is bounded by exactly this function (VERIFICATION §7.2).
  */
 export function admit(input: {
   readonly estimate: Estimate; readonly facts: readonly SpendFact[]; readonly now: number; readonly caps: Caps;
@@ -145,4 +225,20 @@ export function admit(input: {
   if (creator.dailyMicros !== null && day + upper > creator.dailyMicros) return { result: "refused", reason: "creator-cap", cap: "daily", remainingMicros: Math.max(0, creator.dailyMicros - day) };
   if (creator.monthlyMicros !== null && month + upper > creator.monthlyMicros) return { result: "refused", reason: "creator-cap", cap: "monthly", remainingMicros: Math.max(0, creator.monthlyMicros - month) };
   return { result: "admitted" };
+}
+
+/**
+ * Admission of a further automatic run of a Generation the creator already approved, such as the one bounded repair
+ * (JOB-LIFECYCLE §5.3 item 2; BUSINESS §3: "each automatic trivial retry also runs `spend.admit`"). The approval covered one
+ * billable run, so a further one starts only when its own upper bound is below the trivial threshold, and `admit` admits it.
+ * The action is the unit (BUSINESS §3): the per-action cap tests what this action already counts (`actionMicros`, its settled
+ * runs) plus this run's bound. The daily, monthly and ceiling checks read the action's runs through `facts`, as for any action.
+ */
+export function admitFurtherRun(input: Parameters<typeof admit>[0] & { readonly actionMicros: number }): Admission | { readonly result: "refused"; readonly reason: "not-trivial" } {
+  const upper = upperBound(input.estimate);
+  if (upper === null) return { result: "refused", reason: "price-unknown" };
+  if (upper >= TRIVIAL_SPEND_MICROS) return { result: "refused", reason: "not-trivial" };
+  const { perActionMicros } = input.caps.creator;
+  const creator = { ...input.caps.creator, perActionMicros: perActionMicros === null ? null : Math.max(0, perActionMicros - input.actionMicros) };
+  return admit({ ...input, caps: { ...input.caps, creator } });
 }

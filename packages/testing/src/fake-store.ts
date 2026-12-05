@@ -53,7 +53,10 @@ function readView(state: AccountState, scope: Scope): ReadTx {
       .sort((a, b) => (a.createdAt === b.createdAt ? (a.actionGroup < b.actionGroup ? 1 : -1) : a.createdAt < b.createdAt ? 1 : -1))[0] ?? null),
     spendFacts: async (since) => copy([...state.generations.values()].filter((row) => row.createdAt >= since)
       .sort((a, b) => (a.createdAt === b.createdAt ? (a.generationId < b.generationId ? -1 : 1) : a.createdAt < b.createdAt ? -1 : 1))
-      .map((row) => ({ createdAt: row.createdAt, estimate: row.estimate, actual: state.settlements.get(row.generationId)?.actual ?? null }))),
+      .map((row) => ({ generationId: row.generationId, createdAt: row.createdAt, estimate: row.estimate, actual: state.settlements.get(row.generationId)?.actual ?? null, countedMicros: (() => { const own = state.runs.filter((run) => run.generationId === row.generationId); return own.length === 0 || own.some((run) => run.countedMicros === null) ? null : own.reduce((n, run) => n + run.countedMicros!, 0); })(),
+        pendingMicros: (() => { const later = [...state.jobs.values()].filter((job) => job.generationId === row.generationId && job.run > 1 && !state.runs.some((run) => run.jobId === job.jobId)); return later.some((job) => job.admittedMicros === null) ? null : later.reduce((n, job) => n + job.admittedMicros!, 0); })() }))),
+    inProgress: async (fingerprint) => [...state.generations.values()].filter((row) => row.inputFingerprint === fingerprint && !state.settlements.has(row.generationId))
+      .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))[0]?.generationId ?? null,
     events: async (after) => copy(state.events.filter((event) => event.sequence > after)),
   };
 }

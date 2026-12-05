@@ -21,6 +21,7 @@
     "@aiuteur/production": "workspace:*",
     "@aiuteur/world": "workspace:*",
     "@aiuteur/providers": "workspace:*",
+    "@aiuteur/spend": "workspace:*",
     "@aiuteur/story": "workspace:*",
     "@aiuteur/testing": "workspace:*",
     "@types/pg": "^8.16.0",

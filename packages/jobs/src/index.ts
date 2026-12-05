@@ -55,10 +55,10 @@ export function createJobs(options: { scheduler: Scheduler; clock: Clock }) {
   }
 
   return {
-    /** A new provider-class Job, queued and due now, with the admission deadline. */
-    newJob(input: { readonly jobId: JobId; readonly generationId: GenerationId; readonly projectId: ProjectId; readonly run: number; readonly provider: string }): JobRow {
+    /** A new provider-class Job, queued and due now, with the admission deadline. `admittedMicros` is set only for a run `spend.admit` admitted on its own (the repair). */
+    newJob(input: { readonly jobId: JobId; readonly generationId: GenerationId; readonly projectId: ProjectId; readonly run: number; readonly provider: string; readonly admittedMicros?: number }): JobRow {
       const at = clock.now();
-      return { ...input, class: "provider", state: "queued", dueAt: iso(at), deadlineAt: iso(deadline("queued", at)!), leaseToken: null, leaseExpiresAt: null, operationRef: null, failureClass: null, billed: null, reason: null, createdAt: iso(at), updatedAt: iso(at) };
+      return { ...input, admittedMicros: input.admittedMicros ?? null, class: "provider", state: "queued", dueAt: iso(at), deadlineAt: iso(deadline("queued", at)!), leaseToken: null, leaseExpiresAt: null, operationRef: null, failureClass: null, billed: null, reason: null, createdAt: iso(at), updatedAt: iso(at) };
     },
     /** Inside the creating transaction: the Job is durable before anything runs (JOB-LIFECYCLE §1 rule 3), with its event in the outbox. */
     async enqueue(wtx: WriteTx, job: JobRow): Promise<void> {

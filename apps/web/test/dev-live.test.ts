@@ -136,25 +136,32 @@ describe("the capture and sampling runner", () => {
     const run = await runCapture(live, { cases: TREATMENT_DRAFT_EVAL_SET.cases, k: 3, caps: { creator: { dailyMicros: 26_400, monthlyMicros: null, perActionMicros: null }, ceiling: { dailyMicros: null, monthlyMicros: null } } });
     expect(run.stopped).toBe("refused before creation: cap-reached");
     expect(run.samples.filter((s) => s.generation !== null).length).toBeGreaterThan(0);
-    expect(provider.sent).toHaveLength(run.samples.filter((s) => s.generation !== null).length);
+    // One send per call: a draft, and a repair where the draft was refused.
+    expect(provider.sent).toHaveLength(run.samples.reduce((n, s) => n + (s.generation?.calls.length ?? 0), 0));
   });
 
-  it("stores each raw response as a dev-live recorded proposal and reports the §7.1 rates with k and sample size", async () => {
-    const answers = ["She ferries the letter.\n\n“Deliver it,” he says, “or nobody crosses again.”", "", "The keeper says \"Don't trust the calm ones.\""];
-    const live = await root({ fetch: stubProvider(answers).fetch });
+  it("stores each raw response, the repair call's too, as a dev-live recorded proposal and reports the §7.1 rates with k and sample size", async () => {
+    // Clean, empty (G1), and one with the dialogue restyled into straight quotes (G3 on the dialogue cases).
+    const answers = ["She ferries the letter.\n\n\u201cDeliver it,\u201d he says, \u201cor nobody crosses again.\u201d", "", "The keeper says \"Deliver it,\" he says, \"or nobody crosses again.\""];
+    const provider = stubProvider(answers);
+    const live = await root({ fetch: provider.fetch });
     const run = await runCapture(live, { cases: TREATMENT_DRAFT_EVAL_SET.cases, k: 2, caps: NO_LIMIT });
     expect(run.stopped).toBeNull();
     expect(run.samples).toHaveLength(TREATMENT_DRAFT_EVAL_SET.cases.length * 2);
-    expect(run.proposals.map((p) => p.step)).toEqual(run.samples.map((_, i) => i + 1));
+    const calls = run.samples.flatMap((s) => s.generation!.calls.map((call) => ({ generation: s.generation!, call })));
+    // Every output the provider sent is recorded once, in order, as stored, with its own call's verdict.
+    expect(run.proposals.map((p) => p.response)).toEqual(provider.sent.map((_, i) => answers[i % answers.length]));
+    expect(run.proposals.map((p) => p.step)).toEqual(calls.map((_, i) => i + 1));
     for (const [i, p] of run.proposals.entries()) {
-      const g = run.samples[i]!.generation!;
-      expect(p.source).toMatchObject({ kind: "dev-live", profileSnapshotId: live.liveOffering.snapshotId, generationId: g.generationId, verdict: g.calls[0]!.verdict });
-      expect(p.response).toBe(answers[i % answers.length]);
+      expect(p.source).toMatchObject({ kind: "dev-live", profileSnapshotId: live.liveOffering.snapshotId, generationId: calls[i]!.generation.generationId, requestDigest: calls[i]!.call.requestDigest, verdict: calls[i]!.call.verdict });
     }
-    // The empty answer fails G1 and is not committed; validity and commits are counted over settled samples.
-    const empty = run.samples.filter((_, i) => answers[i % answers.length] === "").length;
-    expect(run.report.overall.validity).toEqual({ passed: run.samples.length - empty, of: run.samples.length });
-    expect(run.report.overall.committed).toEqual({ count: run.samples.length - empty, of: run.samples.length });
+    expect(calls.some(({ call }) => call.role === "repair")).toBe(true);
+    const { overall } = run.report;
+    expect(overall.repair.count).toBe(run.samples.filter((s) => s.generation!.calls.length === 2).length);
+    expect(overall.committed.count + overall.rejected.count + overall.held.count).toBe(overall.committed.of);
+    // Zero tolerance (VERIFICATION §7.2): the restyled answer is refused wherever it lands, and never reaches a commit.
+    expect(overall.violatingNotRefused.count).toBe(0);
+    expect(overall.violatingCommitted.count).toBe(0);
     expect(run.report.perCase.every((c) => c.k === 2)).toBe(true);
     expect(run.spentMicros).toBeGreaterThan(0);
   });
@@ -199,24 +206,42 @@ const RECORDINGS = new URL("../../../packages/testing/recordings/treatment-draft
 /** The evidence record the capture run wrote next to the recordings it names. */
 const evidenceFor = (id: string): Record<string, unknown> => JSON.parse(readFileSync(new URL(`../../../change-records/T0-06a/${id}.json`, import.meta.url), "utf8"));
 
-describe("dev-live recorded proposals replay", () => {
-  it("each stored dev-live proposal replays by (operation, step) through the fake and the unmodified treatment.draft path, to the verdict it was recorded with", async () => {
-    const data = JSON.parse(readFileSync(RECORDINGS, "utf8")) as { evidence: string };
-    const proposals = loadRecordings(data, evidenceFor(data.evidence));
+/** The recordings T0-06 captured in dev-live against its own candidate (draft and repair outputs), and their evidence record. */
+const T0_06 = new URL("../../../packages/testing/recordings/treatment-draft.T0-06.dev-live.json", import.meta.url);
+const t006Evidence = (id: string): Record<string, unknown> => JSON.parse(readFileSync(new URL(`../../../change-records/T0-06/${id}.json`, import.meta.url), "utf8"));
+
+describe("dev-live recorded proposals replay (VC5)", () => {
+  it("each Generation T0-06 captured replays by (operation, step) through the fake and the unmodified treatment.draft path: the same calls, verdicts and settlement, and no altered or restyled dialogue committed", async () => {
+    const data = JSON.parse(readFileSync(T0_06, "utf8")) as { evidence: string };
+    const evidence = t006Evidence(data.evidence) as { cost: { generations: { generationId: string; caseId: string; outcome: string | null; reason: string | null }[] } };
+    const proposals = loadRecordings(data, evidence);
     expect(proposals.length).toBeGreaterThan(0);
     expect(proposals.every((p) => p.source.kind === "dev-live")).toBe(true);
     const provider = stubProvider();
     const live = await root({ fetch: provider.fetch, fakeProposals: proposals });
     const creator = await live.ordinaryAccount();
-    for (const proposal of proposals) {
-      if (proposal.source.kind === "synthetic") throw new Error("unreachable");
-      const generation = generationOf(await creator.draft(proposal.source.input));
-      expect(generation.testProvider).toBe(true);
-      const call = generation.calls.find((c) => c.role === "draft")!;
-      expect(call.response).toBe(proposal.response);
-      expect(call.verdict).toEqual(proposal.source.verdict);
-      expect(generation.outcome!.outcome).toBe(proposal.source.verdict?.pass === true ? "succeeded" : "failed");
+    // A Generation's outputs are consecutive steps: its draft, then its repair when the draft was refused.
+    const byGeneration = new Map<string, RecordedProposal[]>();
+    for (const p of proposals) {
+      if (p.source.kind === "synthetic") throw new Error("unreachable");
+      byGeneration.set(p.source.generationId, [...(byGeneration.get(p.source.generationId) ?? []), p]);
     }
+    let committedClean = 0;
+    for (const [capturedId, recorded] of byGeneration) {
+      const first = recorded[0]!.source;
+      if (first.kind === "synthetic") throw new Error("unreachable");
+      const generation = generationOf(await creator.draft(first.input));
+      expect(generation.testProvider).toBe(true);
+      expect(generation.calls.map((c) => [c.response, c.verdict])).toEqual(recorded.map((p) => [p.response, p.source.kind === "synthetic" ? null : p.source.verdict]));
+      const settled = evidence.cost.generations.find((g) => g.generationId === capturedId)!;
+      expect([generation.outcome!.outcome, generation.outcome!.reason]).toEqual([settled.outcome, settled.reason]);
+      if (generation.outcome!.outcome === "succeeded") {
+        const committed = generation.calls.at(-1)!.response!;
+        expect(dialogueCheck(first.input, committed)).toEqual({ altered: false, restyled: false });
+        committedClean++;
+      }
+    }
+    expect(committedClean).toBeGreaterThan(0);
     expect(provider.sent).toHaveLength(0);
   });
 });

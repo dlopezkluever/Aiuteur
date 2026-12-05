@@ -50,13 +50,14 @@ function seal(source: Omit<LiveSource, typeof liveBrand>): LiveSource {
 }
 
 /**
- * The capture path's writer: a recorded proposal from a Generation a real Offering served, its draft call's raw response taken
- * as stored, never edited. Refuses a Generation served by a test provider or with no response.
+ * The capture path's writer: a recorded proposal from a Generation a real Offering served, one call's raw response (the draft
+ * call by default, or the call with `callIndex`, such as the repair call) taken as stored, never edited. Refuses a Generation
+ * served by a test provider or a call with no response.
  */
-export function capturedProposal(input: { readonly environment: "dev-live" | "staging"; readonly generation: GenerationRead; readonly step: number; readonly sourceText: string }): RecordedProposal {
+export function capturedProposal(input: { readonly environment: "dev-live" | "staging"; readonly generation: GenerationRead; readonly step: number; readonly sourceText: string; readonly callIndex?: number }): RecordedProposal {
   const { generation } = input;
   if (generation.testProvider) throw new Error("a test provider's output is not a recording");
-  const call = generation.calls.find((c) => c.role === "draft");
+  const call = generation.calls.find((c) => (input.callIndex === undefined ? c.role === "draft" : c.index === input.callIndex));
   if (!call || call.response === null) throw new Error("the Generation has no recorded response");
   return {
     operation: generation.operation, step: input.step, response: call.response,

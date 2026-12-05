@@ -90,9 +90,22 @@ export interface GenerationRow {
   readonly renderedRequest: unknown;
   readonly requestDigest: string;
   readonly expectedDigest: string | null;
+  /** The duplicate guard's key (JOB-LIFECYCLE §4): hash of the operation, target and Rendered request digest. */
+  readonly inputFingerprint: string | null;
   readonly estimate: unknown;
   readonly target: unknown;
   readonly createdAt: string;
+}
+/** What the committed-spend rule reads of one Generation (BUSINESS §6.3): its approved estimate and, once settled, its actual cost. */
+export interface SpendFact {
+  readonly generationId: GenerationId;
+  readonly createdAt: string;
+  readonly estimate: unknown;
+  readonly actual: unknown | null;
+  /** The sum of its runs' counted amounts; null when it has no run yet or any run predates the column (BUSINESS §5.3). */
+  readonly countedMicros: number | null;
+  /** The upper bounds admitted for its later Jobs that have no run yet (the repair); null when such a Job has none recorded. */
+  readonly pendingMicros: number | null;
 }
 /** The one mutable state machine (JOB-LIFECYCLE §2–§3). Times are ISO instants from the injected Clock. */
 export interface JobRow {
@@ -113,6 +126,8 @@ export interface JobRow {
   readonly failureClass: FailureClass | null;
   readonly billed: Billed | null;
   readonly reason: string | null;
+  /** The upper bound `spend.admit` admitted for this run when it is not covered by the creating approval (the automatic repair); null otherwise. */
+  readonly admittedMicros: number | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -129,6 +144,8 @@ export interface RunRow {
   readonly billed: Billed | null;
   readonly reason: string | null;
   readonly createdAt: string;
+  /** What this run counts toward committed spend (BUSINESS §5.3); null on a run written by the previous image. */
+  readonly countedMicros: number | null;
 }
 /** One entry of the call log (GENERATION-PACKAGE §11). */
 export interface CallRow {
@@ -138,6 +155,8 @@ export interface CallRow {
   readonly role: CallRole;
   readonly jobId: JobId;
   readonly requestDigest: string;
+  /** The exact request of a call that is not the Generation's own (the repair call); null for the draft. */
+  readonly renderedRequest: unknown | null;
   readonly operationRef: string | null;
   readonly response: string | null;
   readonly verdict: unknown;
@@ -201,8 +220,10 @@ export interface ReadTx {
   decisions(id: ObjectId): Promise<DecisionRow[]>;
   /** The most recent Decision of this type on any object of this kind in the project, or null. */
   latestDecision(project: ProjectId, type: DecisionType, kind: string): Promise<DecisionRow | null>;
-  /** Every Generation of the scoped Account created at or after an instant, with its settled actual cost (null while unsettled). */
-  spendFacts(since: string): Promise<{ readonly createdAt: string; readonly estimate: unknown; readonly actual: unknown | null }[]>;
+  /** Every Generation of the scoped Account created at or after an instant, with its settled actual cost (null while unsettled) and the sum of its runs' counted amounts. */
+  spendFacts(since: string): Promise<SpendFact[]>;
+  /** A Generation of this Account with this input fingerprint that has not settled, or null (JOB-LIFECYCLE §4). */
+  inProgress(inputFingerprint: string): Promise<GenerationId | null>;
   /** The scoped Account's outbox events after a sequence, in order. */
   events(after: number): Promise<StudioEvent[]>;
 }

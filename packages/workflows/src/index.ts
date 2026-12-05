@@ -54,7 +54,7 @@ export function createWorkflows(options: { store: Store; history: History; clock
   const { store, history, clock, ids, catalogue, pricePolicy, execution, media } = options;
   const jobs = createJobs({ scheduler: execution.scheduler, clock });
   const record = createRecord({ history, jobs, clock, ids, pricePolicy });
-  const dispatch = createDispatch({ store, history, jobs, catalogue, transportFor: execution.transportFor, credential: execution.credential, environment: execution.environment, route: execution.route, clock, ids });
+  const dispatch = createDispatch({ store, history, jobs, catalogue, transportFor: execution.transportFor, credential: execution.credential, environment: execution.environment, route: execution.route, clock, ids, pricePolicy, caps: execution.caps });
   /** The Offerings this Account may be served by in this environment (DL7.4): selection never picks one dispatch would refuse. */
   const visible = (scope: Scope) => catalogueFor(catalogue, execution.environment, execution.route(scope));
   // Each command is one creator action, so it gets one action group (MODULE §5.1; LINEAGE §1).
@@ -101,11 +101,13 @@ export function createWorkflows(options: { store: Store; history: History; clock
       const made = await record.create(tx, scope, initiation, {
         projectId, operation: operation.id, inputs, effective: selection.effective, profile: selection.profile,
         prices: priceEntries(catalogue, selection.effective.offeringId, operation.operationClass), expectedDigest,
-        target: { output: "option", kind: operation.outputKind }, caps: execution.caps(scope), actionGroup: actionGroupIdSchema.parse(ids.ordered()),
+        target: { output: "option", kind: operation.outputKind }, subject: target, caps: execution.caps(scope), actionGroup: actionGroupIdSchema.parse(ids.ordered()),
       });
+      if (made.result === "already-generating") return made;
       if (made.result === "refused") {
         const { admission } = made;
-        return admission.reason === "creator-cap" ? { result: "cap-reached", cap: admission.cap, remainingMicros: admission.remainingMicros } : { result: admission.reason };
+        if (admission.reason === "creator-cap") return { result: "cap-reached", cap: admission.cap, remainingMicros: admission.remainingMicros };
+        return { result: admission.reason };
       }
       if (made.result === "blocked") return { result: "blocked", effectiveModel: { ...made.effective, reasons: [...made.effective.reasons] }, versions: made.compiled.versions, fit: made.compiled.fit };
       return made;
