@@ -47,7 +47,7 @@ afterEach(async () => { for (const close of closers.splice(0)) await close(); })
 afterAll(async () => { await store?.close(); await adapter?.close(); await database?.close(); });
 
 /** One composition root: a fake text transport with its own recorded proposals, optionally a spy and a faulty Store for workflows. */
-async function world(proposals: readonly RecordedProposal[], options: { beforeSubmit?: (input: SubmitInput) => Promise<void>; workflowStore?: Store; providerCap?: number; caps?: Caps; repairOutcome?: SubmitResult; omitUsage?: "repair" | "all"; pricePolicy?: PricePolicy } = {}) {
+async function world(proposals: readonly RecordedProposal[], options: { beforeSubmit?: (input: SubmitInput) => Promise<void>; workflowStore?: Store; providerCap?: number; caps?: Caps; repairOutcome?: SubmitResult; beforeRepair?: () => void; omitUsage?: "repair" | "all"; pricePolicy?: PricePolicy } = {}) {
   const run = await testExecution(database, clock, ids, proposals, options.beforeSubmit, options.providerCap, options.caps);
   closers.push(run.close);
   // A transport that answers the repair request with a scripted outcome (a Proxy: the real fake still captures nothing for it).
@@ -58,7 +58,7 @@ async function world(proposals: readonly RecordedProposal[], options: { beforeSu
       if (key !== "submit") return (target as never)[key];
       return async (input: SubmitInput): Promise<SubmitResult> => {
         const isRepair = input.request.request.textParts.some((part) => part.layerKey === "repair");
-        if (isRepair && repairOutcome !== undefined) return repairOutcome;
+        if (isRepair && repairOutcome !== undefined) { options.beforeRepair?.(); return repairOutcome; }
         const result = await target.submit(input);
         // The provider answers without reporting usage: the cost is the Generation's to compute.
         return omitUsage !== undefined && (omitUsage === "all" || isRepair) && result.outcome === "completed" && result.status.status === "succeeded"
@@ -562,6 +562,58 @@ describe("a Generation's actual cost covers every run once (BUSINESS §4.4, §5.
     };
     expect((await run(run1 + widenedRepair - 1, [synthetic(1, ALTERED)])).runs.map((r) => r.reason)).toEqual(["rejected:G3:dialogue-not-verbatim;repair-not-admitted:creator-cap:daily"]);
     expect((await run(run1 + widenedRepair, [synthetic(1, ALTERED), synthetic(2, FIXED)])).calls.map((call) => call.role)).toEqual(["draft", "repair"]);
+  });
+
+  // B2 (independent verification of bc6746c): committed spend puts a Generation in its creation period, so the repair must be
+  // admitted against that period even when run 1 ends after the Account's midnight.
+  it("a run 1 that ends after the Account's midnight: the repair is still admitted against the creation day, so that day never exceeds its cap", async () => {
+    const free = await world([synthetic(1, ALTERED), synthetic(2, FIXED)]);
+    const learned = generationOf((await draft(free, await pasted(free, SOURCE))).body);
+    const run1 = micros(learned.calls[0]!.reportedCost!);
+    const repairUpper = upperOfRequest(learned.calls[1]!.renderedRequest!);
+    const zone = "America/Chicago";
+    const day = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(ms);
+    // The next local midnight after a minute from now, to the second; then stand 20 s before it.
+    let m = clock.now() + 60_000;
+    const today = day(m);
+    while (day(m + 60_000) === today) m += 60_000;
+    while (day(m + 1_000) === today) m += 1_000;
+    clock.advance(m - 20_000 - clock.now());
+    // The creation day's cap fits the draft and fits the repair alone, but not run 1 plus the repair.
+    const w = await world([synthetic(1, ALTERED)], {
+      caps: { ...NO_CAPS, creator: { dailyMicros: repairUpper, monthlyMicros: null, perActionMicros: null } },
+      repairOutcome: { outcome: "refused", failureClass: "unknown", billed: "yes", providerReason: "billed then failed" },
+      beforeSubmit: async (input) => { if (!input.request.request.textParts.some((part) => part.layerKey === "repair")) clock.advance(30_000); },
+    });
+    const c = await pasted(w, SOURCE);
+    await store.write(await scopeOf(c.cookie), (tx) => tx.putSettings({ treatmentOptionCount: 3, timeZone: zone }));
+    const generation = generationOf((await draft(w, c)).body);
+    expect(day(Date.parse(generation.createdAt))).not.toBe(day(clock.now())); // run 1 really ended on the next local day
+    expect(wire(w)).toHaveLength(1);
+    expect(generation.runs.map((run) => run.reason)).toEqual(["rejected:G3:dialogue-not-verbatim;repair-not-admitted:creator-cap:daily"]);
+    const facts = await store.read(await scopeOf(c.cookie), (tx) => tx.spendFacts(new Date(0).toISOString()));
+    expect(facts).toEqual([expect.objectContaining({ countedMicros: run1 })]);
+    expect(run1).toBeLessThanOrEqual(repairUpper);
+  });
+
+  it("a run counts the bound admitted for it: a price that ages past the widening threshold while the repair runs does not raise its count", async () => {
+    // Stand 20 s before the next UTC midnight (price age is counted in UTC days). The age is then equal to the threshold, so the
+    // prices are fresh at creation and at the repair's admission; the repair settles after midnight, when they are stale.
+    const nextUtcMidnight = Date.parse(new Date(clock.now() + 60_000).toISOString().slice(0, 10)) + 86_400_000;
+    clock.advance(nextUtcMidnight - 20_000 - clock.now());
+    const age = Math.floor((Date.parse(new Date(clock.now()).toISOString().slice(0, 10)) - Date.parse(PRICES[0]!.confirmedOn)) / 86_400_000);
+    const policy = { widenAfterDays: age, unknownAfterDays: 73_000, driftPermille: 100 };
+    const w = await world([synthetic(1, ALTERED)], {
+      pricePolicy: policy,
+      repairOutcome: { outcome: "refused", failureClass: "unknown", billed: "yes", providerReason: "billed then failed" },
+      beforeRepair: () => clock.advance(30_000),
+    });
+    const c = await pasted(w, SOURCE);
+    const generation = generationOf((await draft(w, c)).body);
+    expect(generation.calls.map((call) => call.role)).toEqual(["draft", "repair"]);
+    const admitted = upperOfRequest(generation.calls[1]!.renderedRequest!); // fresh prices: the raw bound, not widened
+    const facts = await store.read(await scopeOf(c.cookie), (tx) => tx.spendFacts(new Date(0).toISOString()));
+    expect(facts).toEqual([expect.objectContaining({ countedMicros: micros(generation.calls[0]!.reportedCost!) + admitted })]);
   });
 
   it("a repair whose own estimate is not trivial never starts automatically, even with no cap configured", async () => {

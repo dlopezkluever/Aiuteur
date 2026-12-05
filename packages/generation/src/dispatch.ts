@@ -137,8 +137,12 @@ export function createDispatch(options: DispatchOptions) {
 
     // What THIS run counts toward committed spend, from its own request and answer (BUSINESS §5.3); written with the run.
     const rule = offering?.profile.cost.billedQuantity ?? { state: "unknown" as const };
+    // A run's exposure is the bound admitted for it: the creating estimate for run 1, the bound stored on the repair Job for run 2.
+    // It is never recomputed at settlement, so a price that ages past the widening threshold during the run cannot make a run
+    // count more than its admission tested. Only a later run with no recorded bound (none exists today) is recomputed.
+    const admittedUpper = job.run === 1 ? upperBound(generation.estimate as Estimate) : job.admittedMicros;
     const countedNow = (billed: Billed, response: string | null, reported: Quantities | null): number => {
-      const upper = upperBoundMicros({ request: outgoing.request, digest: outgoing.digest, rule: rule as never, entries: prices, today: iso().slice(0, 10), policy: options.pricePolicy }) ?? upperBound(generation.estimate as Estimate);
+      const upper = admittedUpper ?? upperBoundMicros({ request: outgoing.request, digest: outgoing.digest, rule: rule as never, entries: prices, today: iso().slice(0, 10), policy: options.pricePolicy }) ?? upperBound(generation.estimate as Estimate);
       if (upper === null) throw new Error("a run's upper bound cannot be determined");
       return runCounted({ billed, reported, derived: derivedQuantities(rule as never, outgoing.request, response), upperMicros: upper }, prices);
     };
@@ -201,9 +205,12 @@ export function createDispatch(options: DispatchOptions) {
         const why = `repair:${checked.verdict.guard}:${checked.verdict.reason}`;
         const counted1 = countedNow("yes", text, reported);
         unrepaired = await store.write(scope, async (wtx) => {
-          // This Generation counts run 1 as settled and nothing else yet; the action has spent run 1's count.
-          const facts = (await wtx.spendFacts(admissionLookback(clock.now()))).map((f) => (f.generationId === generationId ? { ...f, countedMicros: counted1, pendingMicros: 0 } : f));
-          const admission = admitFurtherRun({ estimate: repairEstimate, facts, now: clock.now(), caps: options.caps(scope), timeZone: (await wtx.settings()).timeZone ?? null, actionMicros: counted1 });
+          // This Generation counts run 1 as settled and nothing else yet; the action has spent run 1's count. Committed spend
+          // puts a Generation in the period it was created in, so the repair is tested against that period, not today's: a run 1
+          // that ends after the Account's midnight must not move the repair into a period that will never count it.
+          const created = Date.parse(generation.createdAt);
+          const facts = (await wtx.spendFacts(admissionLookback(created))).map((f) => (f.generationId === generationId ? { ...f, countedMicros: counted1, pendingMicros: 0 } : f));
+          const admission = admitFurtherRun({ estimate: repairEstimate, facts, now: created, caps: options.caps(scope), timeZone: (await wtx.settings()).timeZone ?? null, actionMicros: counted1 });
           if (admission.result === "refused") return admission.reason === "creator-cap" ? `creator-cap:${admission.cap}` : admission.reason;
           await call(wtx, operationRef, text, checked.verdict, reported);
           await jobs.settle(wtx, lease, "submitting", "succeeded", { operationRef, failureClass: null, billed: "yes", reason: why }, async () => {
