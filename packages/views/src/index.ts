@@ -1,4 +1,4 @@
-import { characterListSchema, characterReadSchema, shotListSchema, shotReadSchema, type CharacterRead, type ShotRead, generationReadSchema, inputReadSchema, projectListSchema, sourceMaterialReadSchema, sourceMaterialRevisionSchema, studioSchema, treatmentOptionReadSchema, type AccountId, type GenerationId, type ObjectId, type ProjectId } from "@aiuteur/contract";
+import { characterListSchema, characterReadSchema, shotListSchema, shotReadSchema, type CharacterRead, type ShotRead, type TreatmentOptionRead, generationReadSchema, inputReadSchema, projectListSchema, sourceMaterialReadSchema, sourceMaterialRevisionSchema, studioSchema, treatmentOptionListSchema, treatmentOptionReadSchema, type AccountId, type GenerationId, type ObjectId, type ProjectId } from "@aiuteur/contract";
 import { readGeneration } from "@aiuteur/generation";
 import { read } from "@aiuteur/history";
 import { sourceMaterialKind, sourceMaterialRevision, treatmentOptionKind } from "@aiuteur/story";
@@ -23,6 +23,17 @@ async function shotRead(tx: ReadTx, scope: Scope, projectId: ProjectId, objectId
     objectId, sequence: found.head.sequence, action: found.action, presence: found.presence, createdAt: found.createdAt,
     sideLine: found.sideLine.map(({ attempt, presence }) => ({ attemptId: attempt.attemptId, basedOn: attempt.basedOn, presence, createdAt: attempt.createdAt })),
   });
+}
+
+/** One Treatment Option as the wire read model. `testProvider` is read from the Generation that made it (VERIFICATION §3.2 line 6). */
+async function optionRead(tx: ReadTx, scope: Scope, projectId: ProjectId, objectId: ObjectId, chosen: ObjectId | null): Promise<TreatmentOptionRead | null> {
+  const found = await read(tx, scope, objectId);
+  if (!found || found.projectId !== projectId || found.kind !== treatmentOptionKind.kind) return null;
+  const document = treatmentOptionKind.parse(found.head.body);
+  if (!document) throw new Error("stored Treatment Option body does not parse");
+  const generation = found.head.generationId ? await tx.generation(found.head.generationId) : null;
+  if (found.head.generationId && !generation) throw new Error("a Treatment Option names no Generation of its Account");
+  return treatmentOptionReadSchema.parse({ objectId, sequence: found.head.sequence, generationId: found.head.generationId, document, chosen: chosen === objectId, testProvider: generation?.testProvider ?? false, createdAt: found.head.createdAt });
 }
 
 /** One Source Material object as the wire read model. */
@@ -71,13 +82,15 @@ export function createViews(store: Store) {
       return found && generationReadSchema.parse(found);
     }),
     /** A Treatment Option's head; `chosen` when the project's latest choose Decision on a Treatment Option names it. */
-    treatmentOption: (scope: Scope, projectId: ProjectId, objectId: ObjectId) => store.read(scope, async (tx) => {
-      const found = await read(tx, scope, objectId);
-      if (!found || found.projectId !== projectId || found.kind !== treatmentOptionKind.kind) return null;
-      const document = treatmentOptionKind.parse(found.head.body);
-      if (!document) throw new Error("stored Treatment Option body does not parse");
-      const latest = await tx.latestDecision(projectId, "choose", treatmentOptionKind.kind);
-      return treatmentOptionReadSchema.parse({ objectId, sequence: found.head.sequence, generationId: found.head.generationId, document, chosen: latest?.objectId === objectId, createdAt: found.head.createdAt });
+    treatmentOption: (scope: Scope, projectId: ProjectId, objectId: ObjectId) => store.read(scope, async (tx) =>
+      optionRead(tx, scope, projectId, objectId, (await tx.latestDecision(projectId, "choose", treatmentOptionKind.kind))?.objectId ?? null)),
+    /** The project's Treatment Options, oldest first; null when this Account has no such project (T0-09). */
+    treatmentOptions: (scope: Scope, projectId: ProjectId) => store.read(scope, async (tx) => {
+      if (!await tx.project(projectId)) return null;
+      const chosen = (await tx.latestDecision(projectId, "choose", treatmentOptionKind.kind))?.objectId ?? null;
+      const options = [];
+      for (const { objectId } of await tx.objects(projectId, treatmentOptionKind.kind)) options.push(await optionRead(tx, scope, projectId, objectId, chosen));
+      return treatmentOptionListSchema.parse({ options });
     }),
     /** The project's Characters, oldest first; null when this Account has no such project (T0-12). */
     characters: (scope: Scope, projectId: ProjectId) => store.read(scope, async (tx) => {

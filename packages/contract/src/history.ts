@@ -98,9 +98,13 @@ export const treatmentOptionReadSchema = z.strictObject({
   generationId: generationIdSchema.nullable(),
   document: blockDocumentSchema,
   chosen: z.boolean(),
+  /** The Generation that made it was served by a test provider (VERIFICATION §3.2 line 6): the client shows a persistent mark. */
+  testProvider: z.boolean(),
   createdAt: z.iso.datetime(),
 });
 export type TreatmentOptionRead = z.infer<typeof treatmentOptionReadSchema>;
+/** `GET …/projects/:projectId/treatment-options`: every Treatment Option of the project, oldest first (T0-09). */
+export const treatmentOptionListSchema = z.strictObject({ options: z.array(treatmentOptionReadSchema) });
 export const decisionReadSchema = z.strictObject({ subject: objectIdSchema, sequence: z.int().min(1), type: z.enum(DECISION_TYPES), actionGroup: actionGroupIdSchema, createdAt: z.iso.datetime() });
 /** Choose is a Decision through the write gate: Applied, NeedsConfirmation (a lock), or Refused. */
 export const chooseOutcomeSchema = z.discriminatedUnion("result", [

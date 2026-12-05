@@ -124,6 +124,7 @@ export function createApi(options: { accounts: Accounts; views: Views; workflows
       const upload = await options.workflows.requestUpload(scope, project.data);
       return upload ? c.json(uploadSchema.parse(upload), 201) : notFound();
     }
+    if (key === "GET /api/studios/:accountId/projects/:projectId/treatment-options") return respond(c, await options.views.treatmentOptions(scope, project.data));
     if (key === "GET /api/studios/:accountId/projects/:projectId/characters") return respond(c, await options.views.characters(scope, project.data));
     if (key === "POST /api/studios/:accountId/projects/:projectId/characters") {
       const parsed = createCharacterSchema.safeParse(body);

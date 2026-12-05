@@ -4,6 +4,7 @@ import { InputScreen } from "./input.tsx";
 import { ProjectsPage } from "./projects.tsx";
 import { RecoverPage, RedeemPage, SignInPage } from "./access.tsx";
 import { ShotsScreen } from "./shots.tsx";
+import { TreatmentScreen } from "./treatment.tsx";
 import { WorldScreen } from "./world.tsx";
 
 /** Where the creator is. The client keeps the address and nothing else the product relies on (MODULE §4). */
@@ -52,7 +53,7 @@ function Signed({ path, navigate }: { path: string; navigate: Navigate }) {
   useEffect(() => { void refresh(); }, [refresh]);
   if (session === "loading") return <Shell signedIn={false} navigate={navigate}><p>Loading…</p></Shell>;
   if (session === null) return <Shell signedIn={false} navigate={navigate}><SignInPage onSignedIn={refresh} /></Shell>;
-  const step = /^\/projects\/([^/]+)\/(input|world|shots)$/.exec(path);
+  const step = /^\/projects\/([^/]+)\/(input|treatment|world|shots)$/.exec(path);
   const projectId = step?.[1];
   const screen = step?.[2];
   return (
@@ -61,6 +62,7 @@ function Signed({ path, navigate }: { path: string; navigate: Navigate }) {
         <>
           <ProjectNav projectId={projectId} current={screen} navigate={navigate} />
           {screen === "input" && <InputScreen accountId={session.accountId} projectId={projectId} navigate={navigate} />}
+          {screen === "treatment" && <TreatmentScreen accountId={session.accountId} projectId={projectId} navigate={navigate} />}
           {screen === "world" && <WorldScreen accountId={session.accountId} projectId={projectId} navigate={navigate} />}
           {screen === "shots" && <ShotsScreen accountId={session.accountId} projectId={projectId} navigate={navigate} />}
         </>
@@ -71,7 +73,7 @@ function Signed({ path, navigate }: { path: string; navigate: Navigate }) {
 
 /** The steps of a project T0 has screens for. The address is the only state it reads. */
 function ProjectNav({ projectId, current, navigate }: { projectId: string; current: string; navigate: Navigate }) {
-  const steps = [["input", "Input"], ["world", "World"], ["shots", "Shots"]] as const;
+  const steps = [["input", "Input"], ["treatment", "Treatment"], ["world", "World"], ["shots", "Shots"]] as const;
   return (
     <nav className="project" aria-label="Project">
       {steps.map(([key, label]) => (
