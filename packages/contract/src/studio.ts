@@ -91,6 +91,7 @@ export const ROUTES = [
   { method: "GET", path: "/api/studios/:accountId/projects/:projectId/source-material/:objectId/treatment-preview", access: "scope" },
   { method: "POST", path: "/api/studios/:accountId/projects/:projectId/source-material/:objectId/treatment-drafts", access: "scope" },
   { method: "GET", path: "/api/studios/:accountId/projects/:projectId/generations/:generationId", access: "scope" },
+  { method: "GET", path: "/api/studios/:accountId/projects/:projectId/treatment-options", access: "scope" },
   { method: "GET", path: "/api/studios/:accountId/projects/:projectId/treatment-options/:objectId", access: "scope" },
   { method: "POST", path: "/api/studios/:accountId/projects/:projectId/treatment-options/:objectId/choose", access: "scope" },
   // T0-12: private media upload and view, the hand-made Character and Shot.

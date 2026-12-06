@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { generationReadSchema, treatmentPreviewSchema, draftTreatmentResultSchema } from "./generation.ts";
-import { chooseOutcomeSchema, commitOutcomeSchema, inputReadSchema, sourceMaterialReadSchema, sourceMaterialRevisionSchema, treatmentOptionReadSchema } from "./history.ts";
+import { chooseOutcomeSchema, commitOutcomeSchema, inputReadSchema, sourceMaterialReadSchema, sourceMaterialRevisionSchema, treatmentOptionListSchema, treatmentOptionReadSchema } from "./history.ts";
 import {
   invitationSchema, projectListSchema, projectSchema, recoveryCompletedSchema, recoveryRequestedSchema, redeemedInvitationSchema, ROUTES, sessionSchema, studioSchema,
 } from "./studio.ts";
@@ -34,6 +34,7 @@ export const ROUTE_RESPONSES = {
   "GET /api/studios/:accountId/projects/:projectId/source-material/:objectId/treatment-preview": { status: 200, schema: treatmentPreviewSchema },
   "POST /api/studios/:accountId/projects/:projectId/source-material/:objectId/treatment-drafts": { status: 201, schema: draftTreatmentResultSchema },
   "GET /api/studios/:accountId/projects/:projectId/generations/:generationId": { status: 200, schema: generationReadSchema },
+  "GET /api/studios/:accountId/projects/:projectId/treatment-options": { status: 200, schema: treatmentOptionListSchema },
   "GET /api/studios/:accountId/projects/:projectId/treatment-options/:objectId": { status: 200, schema: treatmentOptionReadSchema },
   "POST /api/studios/:accountId/projects/:projectId/treatment-options/:objectId/choose": { status: 201, schema: chooseOutcomeSchema },
   "POST /api/studios/:accountId/projects/:projectId/uploads": { status: 201, schema: uploadSchema },
